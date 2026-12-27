@@ -3,7 +3,8 @@ import { C, fmt } from "../constants/theme.js";
 import { TYPE_NAME, TYPE_ICON, ASSET_STATUS } from "../constants/seeds.js";
 import { normalizeAsset, activeQtyOf } from "../utils/assetsHelpers.js";
 import { PageTop, Field, Sel, Inp, Btn, Table, Crest } from "../components/ui.jsx";
-import { RankBarChart, TrendChart } from "../components/charts.jsx";
+import { RankBarChart, TrendChart, ForecastChart } from "../components/charts.jsx";
+import { dailyRevenue, forecastDaily } from "../utils/forecast.js";
 import { pctDelta, rangePreset, QUICK_RANGES } from "../utils/analytics.js";
 import { todayISO, arDate, daysBetween } from "../utils/format.js";
 import { parseBookingMinutes } from "../utils/bookings.js";
@@ -27,6 +28,12 @@ const CUSTOMER_INACTIVITY_DAYS = 30;
 /* ============================ REPORTS ============================ */
 export default function Reports({ ctx }) {
   const { invoices, purchases, expenses, products, totals, assets, waste, cats, rentals, customers, reportPresets, setReportPresets, showToast } = ctx;
+  // توقع الإيراد (مستقل عن فلاتر التقرير): آخر 28 يوماً حتى اليوم ثم 7 أيام قادمة
+  const salesForecast = useMemo(() => {
+    const hist = dailyRevenue(invoices, todayISO(), 28);
+    const forecast = forecastDaily(hist, 7);
+    return { history: hist.slice(-21), forecast, next7: forecast.reduce((s, d) => s + d.value, 0) };
+  }, [invoices]);
   const [type, setType] = useState("sales");
   const [cat, setCat] = useState("");       // فلتر القسم (منتجات / تتبع مبيعات قسم)
   const [source, setSource] = useState(""); // فلتر المصدر لتقرير المبيعات العام
@@ -512,8 +519,8 @@ export default function Reports({ ctx }) {
 
   return (
     <>
-      <PageTop title="التقارير والإحصاء" />
-      <div style={{ background: C.cd, border: `0.5px solid ${C.bc}`, borderRadius: 12, padding: ".9rem 1rem", marginBottom: "1rem", display: "flex", alignItems: "flex-end", gap: 10, flexWrap: "wrap" }}>
+      <PageTop title="التقارير والإحصاء" sub="اختر نوع التقرير والفترة، ثم صدّره أو اطبعه" />
+      <div style={{ background: C.cd, border: `1px solid ${C.bc}`, borderRadius: 16, boxShadow: "0 1px 2px rgba(20,67,31,.04), 0 6px 18px rgba(20,67,31,.05)", padding: ".9rem 1rem", marginBottom: "1rem", display: "flex", alignItems: "flex-end", gap: 10, flexWrap: "wrap" }}>
         <Field label="نوع التقرير">
           <Sel value={type} onChange={e => setType(e.target.value)} style={{ minWidth: 175 }}>
             <option value="sales">تقرير المبيعات</option>
@@ -565,7 +572,7 @@ export default function Reports({ ctx }) {
         <Btn onClick={() => downloadExcel(exportSheets(), exportName())} style={{ marginBottom: ".75rem" }}>📊 تصدير Excel</Btn>
         <Btn gold onClick={doPrint} style={{ marginBottom: ".75rem" }}>🖨 طباعة PDF</Btn>
       </div>
-      <div style={{ background: C.cd, border: `0.5px solid ${C.bc}`, borderRadius: 12, padding: ".7rem 1rem", marginBottom: "1rem", display: "flex", alignItems: "flex-end", gap: 10, flexWrap: "wrap" }}>
+      <div style={{ background: C.cd, border: `1px solid ${C.bc}`, borderRadius: 16, boxShadow: "0 1px 2px rgba(20,67,31,.04), 0 6px 18px rgba(20,67,31,.05)", padding: ".7rem 1rem", marginBottom: "1rem", display: "flex", alignItems: "flex-end", gap: 10, flexWrap: "wrap" }}>
         <Field label="⭐ إعداد محفوظ">
           <Sel value={selectedPreset} onChange={e => loadPreset(e.target.value)} style={{ minWidth: 170 }}>
             <option value="">— اختر إعداداً —</option>
@@ -576,7 +583,7 @@ export default function Reports({ ctx }) {
         <Field label="حفظ الفلاتر الحالية باسم"><Inp value={presetName} onChange={e => setPresetName(e.target.value)} placeholder="مثال: مبيعات الكافيه الشهرية" style={{ minWidth: 200 }} /></Field>
         <Btn gold onClick={savePreset} style={{ marginBottom: ".75rem" }}>💾 حفظ كإعداد جديد</Btn>
       </div>
-      <div ref={printRef} style={{ background: C.cd, border: `0.5px solid ${C.bc}`, borderRadius: 12, padding: "1.1rem 1.2rem" }}>
+      <div ref={printRef} style={{ background: C.cd, border: `1px solid ${C.bc}`, borderRadius: 16, boxShadow: "0 1px 2px rgba(20,67,31,.04), 0 6px 18px rgba(20,67,31,.05)", padding: "1.1rem 1.2rem" }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "1rem", paddingBottom: ".75rem", borderBottom: `1px solid ${C.bc}` }}>
           <div style={{ display: "flex", alignItems: "center", gap: 8 }}><Crest size={32} /><div><div style={{ fontSize: 14, fontWeight: 700, color: C.grn2 }}>نادي النخيل</div><div style={{ fontSize: 10, color: C.mt }}>النادي الرياضي الترفيهي</div></div></div>
           <div style={{ textAlign: "left", fontSize: 11, color: C.mt }}>مصراتة، ليبيا<br />{new Date().toLocaleDateString("ar-LY")}</div>
@@ -588,13 +595,23 @@ export default function Reports({ ctx }) {
           )}</p>}
         </div>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(130px,1fr))", gap: 10, marginBottom: "1rem" }}>
-          {cfg.summary.map((s, i) => <div key={i} style={{ background: C.crm, borderRadius: 8, padding: ".65rem", textAlign: "center" }}><div style={{ fontSize: 16, fontWeight: 700, color: C.grn2 }}>{s[1]}</div><div style={{ fontSize: 10, color: C.mt, marginTop: 2 }}>{s[0]}</div></div>)}
+          {cfg.summary.map((s, i) => <div key={i} className="nk-kcard" style={{ background: `linear-gradient(160deg, ${C.gold}14, ${C.crm} 60%)`, border: `1px solid ${C.bc}`, borderRadius: 12, padding: ".8rem .7rem", textAlign: "center", animationDelay: `${i * 50}ms` }}><div style={{ fontSize: 18, fontWeight: 800, color: C.dark ? C.gld : C.grn2 }}>{s[1]}</div><div style={{ fontSize: 12, color: C.mt, marginTop: 3, fontWeight: 600 }}>{s[0]}</div></div>)}
         </div>
-        {cfg.note && <div style={{ background: "#FFF7EB", border: `0.5px dashed ${C.gold}`, borderRadius: 9, padding: "8px 12px", fontSize: 11, color: "#8a6a20", marginBottom: 12 }}>📌 {cfg.note}</div>}
+        {cfg.note && <div style={{ background: C.gold + "14", border: `1px dashed ${C.gold}`, borderRadius: 10, padding: "8px 12px", fontSize: 12.5, color: C.dark ? C.gld : "#8a6a20", marginBottom: 12 }}>📌 {cfg.note}</div>}
         {cfg.series && prevCfg?.series && (cfg.series.some(v => v > 0) || prevCfg.series.some(v => v > 0)) && (
           <div style={{ background: C.crm, borderRadius: 10, padding: "1rem 1.1rem", marginBottom: "1.1rem" }}>
             <div style={{ fontSize: 12, fontWeight: 700, color: C.grn2, marginBottom: 8 }}>الاتجاه اليومي — الفترة الحالية (مساحة) مقابل فترة المقارنة (متقطّع)</div>
             <TrendChart curSeries={cfg.series} prevSeries={prevCfg.series} colorA={C.grl} colorB={C.gold} cur={ctx.settings?.currency || "د.ل"} />
+          </div>
+        )}
+        {(type === "sales" || type === "profit") && salesForecast.forecast.length > 0 && (
+          <div style={{ background: C.crm, borderRadius: 12, padding: "1rem 1.1rem", marginBottom: "1.1rem", border: `1px solid ${C.bc}` }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", flexWrap: "wrap", gap: 6, marginBottom: 8 }}>
+              <div style={{ fontSize: 13.5, fontWeight: 800, color: C.dark ? C.gld : C.grn2 }}>توقع الإيراد للأيام السبعة القادمة</div>
+              <div style={{ fontSize: 13, color: C.mt }}>المجموع المتوقع: <b style={{ color: C.dark ? C.gld : C.gdd }}>{fmt(Math.round(salesForecast.next7))} {ctx.settings?.currency || "د.ل"}</b></div>
+            </div>
+            <ForecastChart history={salesForecast.history} forecast={salesForecast.forecast} cur={ctx.settings?.currency || "د.ل"} />
+            <div style={{ fontSize: 12, color: C.mt, marginTop: 6 }}>تقدير تقريبي من آخر 28 يوماً حتى اليوم، بغض النظر عن الفترة المختارة أعلاه.</div>
           </div>
         )}
         {cfg.chart && cfg.chart.data.length > 0 && (
