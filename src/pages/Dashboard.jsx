@@ -1,11 +1,26 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { C, T, fmt } from "../constants/theme.js";
-import { PageTop, Badge, Btn, KCard, Card, CardHead, Table } from "../components/ui.jsx";
+import { PageTop, Badge, Btn, KCard, Card, CardHead, Table, HubIcon } from "../components/ui.jsx";
 import { MiniBars, Donut, RankBarChart } from "../components/charts.jsx";
 import { categoryTotals, toSegments, pctDelta, profitOnDate, topItemsOnDate } from "../utils/analytics.js";
 import { todayISO, daysBetween, arDate } from "../utils/format.js";
 
 const EXPIRY_WARNING_DAYS = 14;
+
+// فترات بطاقات الأرقام — كانت البطاقات تجمع كل التاريخ منذ أول يوم فقط
+const PERIODS = [
+  { id: "today", label: "اليوم" },
+  { id: "week", label: "آخر 7 أيام" },
+  { id: "month", label: "هذا الشهر" },
+  { id: "all", label: "الكل" },
+];
+const periodStart = (id) => {
+  const today = todayISO();
+  if (id === "today") return today;
+  if (id === "week") { const d = new Date(today + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() - 6); return d.toISOString().split("T")[0]; }
+  if (id === "month") return today.slice(0, 8) + "01";
+  return null;
+};
 
 /* ============================ DASHBOARD ============================ */
 export default function Dashboard({ ctx, go }) {
@@ -57,13 +72,29 @@ export default function Dashboard({ ctx, go }) {
   const distTotal = distSegments.reduce((s, seg) => s + seg.value, 0);
 
   // ألوان اللهجة (tone) لبطاقات المهام — نفس القاموس المستخدم في جرس التنبيهات، مركزي هنا لتفادي التكرار
+  // الخلفيات مبنية على ألوان الثيم (C) فتتبدّل مع الوضع الليلي بدل البقاء بيضاء
+  const goldInk = C.dark ? C.gld : C.gdd;
   const TASK_TONE = {
-    r:    { bg: "linear-gradient(135deg,#fdeaea,#fff)", border: "rgba(192,57,43,.3)", ink: "#922", btn: "danger" },
-    a:    { bg: "linear-gradient(135deg,#fff6e6,#fff)", border: `${C.gold}66`, ink: C.gdd, btn: "gold" },
-    gold: { bg: "linear-gradient(135deg,#fff6e6,#fff)", border: `${C.gold}66`, ink: C.gdd, btn: "gold" },
-    b:    { bg: "linear-gradient(135deg,#eaf1fd,#fff)", border: "rgba(26,62,140,.25)", ink: C.blue, btn: "primary" },
+    r:    { bg: `linear-gradient(135deg,${C.redbg},${C.cd})`, border: "rgba(192,57,43,.3)", ink: C.dark ? "#ff9b9b" : "#922", btn: "danger" },
+    a:    { bg: `linear-gradient(135deg,${C.gold}22,${C.cd})`, border: `${C.gold}66`, ink: goldInk, btn: "gold" },
+    gold: { bg: `linear-gradient(135deg,${C.gold}22,${C.cd})`, border: `${C.gold}66`, ink: goldInk, btn: "gold" },
+    b:    { bg: `linear-gradient(135deg,${C.bluebg},${C.cd})`, border: "rgba(26,62,140,.25)", ink: C.blue, btn: "primary" },
   };
   const tasks = ctx.notifications || [];
+
+  // بطاقات الأرقام حسب الفترة المختارة — "الكل" يعيد نفس المجاميع العامة السابقة
+  const [period, setPeriod] = useState("month");
+  const periodTotals = useMemo(() => {
+    const from = periodStart(period);
+    if (!from) return totals;
+    const inRange = (d) => !!d && d >= from;
+    const paid = invoices.filter(i => i.status === "مدفوعة" && inRange(i.date));
+    const revenue = paid.reduce((s, i) => s + i.total, 0);
+    const cogs = paid.reduce((s, i) => s + (i.cost || 0), 0);
+    const expTotal = (expenses || []).filter(e => inRange(e.date)).reduce((s, e) => s + e.amount, 0);
+    const wasteCost = (waste || []).filter(w => inRange(w.date)).reduce((s, w) => s + (w.cost || 0), 0);
+    return { revenue, cogs, expTotal, wasteCost, profit: revenue - cogs - wasteCost - expTotal };
+  }, [period, invoices, expenses, waste, totals]);
 
   return (
     <>
@@ -74,7 +105,7 @@ export default function Dashboard({ ctx, go }) {
       {tasks.length > 0 && (
         <div style={{ marginBottom: "1.1rem" }}>
           <div style={{ fontSize: T.font.sm, fontWeight: 700, color: C.mt, marginBottom: 6, display: "flex", alignItems: "center", gap: 6 }}>
-            ⚠️ يتطلب انتباهك اليوم ({tasks.length})
+            <HubIcon id="warn" size={16} /> يتطلب انتباهك اليوم ({tasks.length})
           </div>
           <div style={{ display: "grid", gap: 8 }}>
             {tasks.map(n => {
@@ -83,7 +114,7 @@ export default function Dashboard({ ctx, go }) {
                 <div key={n.id} onClick={() => go(n.page)} className="nk-card-hover"
                   style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, background: tn.bg, border: `1px solid ${tn.border}`, borderRadius: 12, padding: ".7rem 1rem", cursor: "pointer" }}>
                   <div style={{ fontSize: T.font.sm, color: tn.ink, display: "flex", alignItems: "center", gap: 8 }}>
-                    <span style={{ fontSize: 18 }}>{n.icon}</span>
+                    <span style={{ display: "flex", flexShrink: 0 }}><HubIcon id={n.icon} size={20} /></span>
                     <span>{n.text}</span>
                   </div>
                   <Btn sm {...(tn.btn === "danger" ? { danger: true } : tn.btn === "gold" ? { gold: true } : {})}>متابعة →</Btn>
@@ -108,25 +139,37 @@ export default function Dashboard({ ctx, go }) {
           </div>
         </div>
         <div style={{ display: "flex", gap: 22 }}>
-          <div style={{ textAlign: "center" }}><div style={{ fontSize: 20, fontWeight: 800, color: "#fff" }}>{todayCount}</div><div style={{ fontSize: 10.5, color: C.gld, opacity: .85 }}>فواتير اليوم</div></div>
-          <div style={{ textAlign: "center" }}><div style={{ fontSize: 20, fontWeight: 800, color: "#fff" }}>{completedBookings.length}</div><div style={{ fontSize: 10.5, color: C.gld, opacity: .85 }}>حجوزات</div></div>
-          <div style={{ textAlign: "center" }}><div style={{ fontSize: 20, fontWeight: 800, color: low.length ? "#ffb4b4" : "#fff" }}>{low.length}</div><div style={{ fontSize: 10.5, color: C.gld, opacity: .85 }}>نواقص</div></div>
+          <div style={{ textAlign: "center" }}><div style={{ fontSize: 20, fontWeight: 800, color: "#fff" }}>{todayCount}</div><div style={{ fontSize: 12, color: C.gld, opacity: .85 }}>فواتير اليوم</div></div>
+          <div style={{ textAlign: "center" }}><div style={{ fontSize: 20, fontWeight: 800, color: "#fff" }}>{completedBookings.length}</div><div style={{ fontSize: 12, color: C.gld, opacity: .85 }}>حجوزات</div></div>
+          <div style={{ textAlign: "center" }}><div style={{ fontSize: 20, fontWeight: 800, color: low.length ? "#ffb4b4" : "#fff" }}>{low.length}</div><div style={{ fontSize: 12, color: C.gld, opacity: .85 }}>نواقص</div></div>
         </div>
       </div>
 
+      <div role="tablist" aria-label="فترة الأرقام" style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 10 }}>
+        {PERIODS.map(p => {
+          const on = period === p.id;
+          return (
+            <button key={p.id} role="tab" aria-selected={on} onClick={() => setPeriod(p.id)}
+              style={{ minHeight: 38, padding: "0 1rem", borderRadius: 20, fontSize: T.font.sm, fontWeight: on ? 800 : 600, cursor: "pointer", fontFamily: "inherit",
+                border: `1px solid ${on ? C.gold : C.bc}`, background: on ? C.gold + "22" : C.cd, color: on ? C.gdd : C.k2 }}>
+              {p.label}
+            </button>
+          );
+        })}
+      </div>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(160px,1fr))", gap: 11, marginBottom: "1.1rem" }}>
-        <KCard label="إجمالي الإيرادات" value={fmt(totals.revenue)} sub={cur} bar="#1a8c3e" />
-        <KCard label="تكلفة البضاعة المباعة" value={fmt(totals.cogs)} sub={cur} bar="#c77" />
-        <KCard label="إجمالي المصاريف" value={fmt(totals.expTotal)} sub={cur} bar={C.red} />
-        <KCard label="صافي الربح" value={fmt(totals.profit)} sub={`${totals.revenue ? ((totals.profit / totals.revenue) * 100).toFixed(1) : 0}% هامش`} bar={C.gold} />
+        <KCard label="الإيرادات" value={fmt(periodTotals.revenue)} sub={cur} bar="#1a8c3e" />
+        <KCard label="تكلفة البضاعة المباعة" value={fmt(periodTotals.cogs)} sub={cur} bar="#c77" />
+        <KCard label="المصاريف" value={fmt(periodTotals.expTotal)} sub={cur} bar={C.red} />
+        <KCard label="صافي الربح" value={fmt(periodTotals.profit)} sub={`${periodTotals.revenue ? ((periodTotals.profit / periodTotals.revenue) * 100).toFixed(1) : 0}% هامش`} bar={C.gold} />
       </div>
 
       <div style={{ display: "grid", gridTemplateColumns: ctx.scr?.isTab ? "1fr" : "3fr 2fr", gap: 11, marginBottom: "1.1rem" }}>
         <Card className="nk-card-hover">
           <CardHead title="الإيراد اليومي — آخر 7 أيام" sub={`${cur} — الخط المتقطع: نفس اليوم الأسبوع الماضي`} />
           <MiniBars data={last7.days} prevData={last7.prevWeekDays} max={last7.max} color={C.grl} labels={last7.labels} cur={cur} profitData={last7.profit} />
-          <div style={{ display: "flex", justifyContent: "space-around", fontSize: 9.5, color: C.mt, marginTop: 4 }}>{last7.labels.map((m, i) => <span key={i}>{m}</span>)}</div>
-          <div style={{ display: "flex", alignItems: "center", gap: 5, fontSize: 10.5, color: C.mt, marginTop: 8 }}>
+          <div style={{ display: "flex", justifyContent: "space-around", fontSize: 11.5, color: C.mt, marginTop: 4 }}>{last7.labels.map((m, i) => <span key={i}>{m}</span>)}</div>
+          <div style={{ display: "flex", alignItems: "center", gap: 5, fontSize: 12, color: C.mt, marginTop: 8 }}>
             <span style={{ width: 14, height: 2, background: C.gold, display: "inline-block", borderRadius: 1 }} />
             صافي الربح اليومي — نقطة حمراء تعني يوم خسارة
           </div>
@@ -152,7 +195,7 @@ export default function Dashboard({ ctx, go }) {
 
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(310px,1fr))", gap: 11 }}>
         <Card className="nk-card-hover">
-          <CardHead title="🏆 الأكثر مبيعاً اليوم" sub="بالإيراد — أعلى 5 أصناف" right={<Btn sm onClick={() => go("sales")}>المبيعات</Btn>} />
+          <CardHead title="الأكثر مبيعاً اليوم" sub="بالإيراد — أعلى 5 أصناف" right={<Btn sm onClick={() => go("sales")}>المبيعات</Btn>} />
           {topSellersToday.length === 0 ? (
             <div style={{ color: C.mt, fontSize: 12, padding: "1rem 0", textAlign: "center" }}>لا مبيعات أصناف اليوم بعد</div>
           ) : (
@@ -172,13 +215,13 @@ export default function Dashboard({ ctx, go }) {
             const pct = Math.min(100, Math.round((p.stock / (p.min * 2)) * 100));
             return <div key={p.id} style={{ marginBottom: ".7rem" }}>
               <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, marginBottom: 2 }}><span>{p.name}</span><span style={{ color: C.red, fontWeight: 600 }}>{p.stock} متبقي</span></div>
-              <div style={{ height: 6, borderRadius: 3, background: "#eee", overflow: "hidden" }}><div style={{ width: pct + "%", height: "100%", background: pct < 30 ? "#e34948" : C.gold }} /></div>
+              <div style={{ height: 6, borderRadius: 3, background: C.crm, border: `0.5px solid ${C.bc}`, overflow: "hidden" }}><div style={{ width: pct + "%", height: "100%", background: pct < 30 ? "#e34948" : C.gold }} /></div>
             </div>;
           })}
         </Card>
         {expiring.length > 0 && (
           <Card className="nk-card-hover">
-            <CardHead title="⏳ صلاحية على وشك الانتهاء" sub={`${expiring.length} منتج خلال ${EXPIRY_WARNING_DAYS} يوماً`} right={<Btn sm onClick={() => go("products")}>إدارة المنتجات</Btn>} />
+            <CardHead title="صلاحية على وشك الانتهاء" sub={`${expiring.length} منتج خلال ${EXPIRY_WARNING_DAYS} يوماً`} right={<Btn sm onClick={() => go("products")}>إدارة المنتجات</Btn>} />
             {expiring.slice(0, 6).map(p => (
               <div key={p.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: ".4rem 0", borderBottom: `0.5px solid ${C.bc}` }}>
                 <div style={{ fontSize: 12 }}>{p.name}</div>

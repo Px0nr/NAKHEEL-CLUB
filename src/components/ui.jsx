@@ -5,12 +5,13 @@ import { motionEnabled } from "../utils/motionPrefs.js";
 /* ---------- small UI atoms ---------- */
 export const Badge = ({ tone = "g", children, style }) => {
   const map = {
-    g: { bg: "#e1f4e8", c: "#1a5c2e" }, a: { bg: "#fef3d9", c: "#8a6a20" },
-    r: { bg: C.redbg, c: "#922" }, b: { bg: C.bluebg, c: C.blue },
-    gold: { bg: "rgba(201,168,76,.16)", c: C.gdd }, p: { bg: C.purpbg, c: C.purp },
+    g: C.dark ? { bg: "rgba(45,140,78,.22)", c: "#8ee6a8" } : { bg: "#e1f4e8", c: "#1a5c2e" },
+    a: C.dark ? { bg: "rgba(240,190,80,.18)", c: "#f0d080" } : { bg: "#fef3d9", c: "#8a6a20" },
+    r: { bg: C.redbg, c: C.dark ? "#ff9b9b" : "#922" }, b: { bg: C.bluebg, c: C.blue },
+    gold: { bg: "rgba(201,168,76,.16)", c: C.dark ? C.gld : C.gdd }, p: { bg: C.purpbg, c: C.purp },
   };
   const t = map[tone] || map.g;
-  return <span style={{ display: "inline-flex", alignItems: "center", gap: 3, padding: "2px 7px", borderRadius: 20, fontSize: 11, fontWeight: 600, background: t.bg, color: t.c, whiteSpace: "nowrap", ...style }}>{children}</span>;
+  return <span style={{ display: "inline-flex", alignItems: "center", gap: 3, padding: "2px 8px", borderRadius: 20, fontSize: 12, fontWeight: 600, background: t.bg, color: t.c, whiteSpace: "nowrap", ...style }}>{children}</span>;
 };
 
 export const Crest = ({ size = 46 }) => (
@@ -33,6 +34,18 @@ export const HubIconPaths = {
   users:    "M9 12a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM3.5 20c.7-3.2 3-5 5.5-5s4.8 1.8 5.5 5M16.5 8.5a2.75 2.75 0 110-5.5M16 12.2c1.9.4 3.4 1.9 4 4.3",
   wallet:   "M4 7.5h14a2 2 0 012 2V17a2 2 0 01-2 2H4a2 2 0 01-2-2V9.5a2 2 0 012-2zM2 8l11-4.5L17 6M16.5 13.2a1.3 1.3 0 100-2.6 1.3 1.3 0 000 2.6z",
   chart:    "M4 20V10M10 20V4M16 20v-7M4 20h16",
+  // أيقونات الواجهة العامة (الشريط العلوي، التنبيهات، حالة الحفظ) — بديل الإيموجي
+  search:   "M10.5 17a6.5 6.5 0 100-13 6.5 6.5 0 000 13zM20 20l-4.8-4.8",
+  bell:     "M6 16V11a6 6 0 1112 0v5l1.5 2h-15zM10 20.5a2 2 0 004 0",
+  cloud:    "M7 18a4.5 4.5 0 01-.6-8.96A6 6 0 0117.8 8.5 4.75 4.75 0 0117.5 18z",
+  disk:     "M5 4h11l3 3v12a1 1 0 01-1 1H5a1 1 0 01-1-1V5a1 1 0 011-1zM8 4v5h7V4M8 20v-6h8v6",
+  warn:     "M12 4 2.5 20h19zM12 10v4.5M12 17.2v.3",
+  logout:   "M14 5V4a1 1 0 00-1-1H5a1 1 0 00-1 1v16a1 1 0 001 1h8a1 1 0 001-1v-1M10 12h11M17.5 8.5 21 12l-3.5 3.5",
+  menu:     "M4 7h16M4 12h16M4 17h16",
+  shield:   "M12 3 19 6v6c0 4.2-3 7.6-7 9-4-1.4-7-4.8-7-9V6z",
+  lock:     "M6.5 11h11a1 1 0 011 1v7a1 1 0 01-1 1h-11a1 1 0 01-1-1v-7a1 1 0 011-1zM8.5 11V8a3.5 3.5 0 017 0v3",
+  wrench:   "M14.5 4.5a4 4 0 00-5 5L4 15l5 5 5.5-5.5a4 4 0 005-5l-2.5 2.5-2.5-.5-.5-2.5z",
+  clock:    "M12 21a9 9 0 100-18 9 9 0 000 18zM12 7.5V12l3 2",
   gear:     "M12 15.2a3.2 3.2 0 100-6.4 3.2 3.2 0 000 6.4zM12 3.5v2.2M12 18.3v2.2M5.4 6.4l1.55 1.55M17.05 16.05l1.55 1.55M3.5 12h2.2M18.3 12h2.2M5.4 17.6l1.55-1.55M17.05 7.95l1.55-1.55",
 };
 export const HubIcon = ({ id, size = 18, ...rest }) => (
@@ -44,7 +57,7 @@ export const HubIcon = ({ id, size = 18, ...rest }) => (
 export function PageTop({ title, action }) {
   return (
     <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "1.1rem", flexWrap: "wrap", gap: 8 }}>
-      <div style={{ fontSize: 18, fontWeight: 700 }}>{title}</div>
+      <div style={{ fontSize: 20, fontWeight: 800 }}>{title}</div>
       <div style={{ display: "flex", gap: 7 }}>{action}</div>
     </div>
   );
@@ -54,14 +67,14 @@ export const Card = ({ children, style, className }) => (
 );
 export const CardHead = ({ title, sub, right }) => (
   <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: ".85rem", flexWrap: "wrap", gap: 6 }}>
-    <div><div style={{ fontSize: 13, fontWeight: 700 }}>{title}</div>{sub && <div style={{ fontSize: 11, color: C.mt }}>{sub}</div>}</div>
+    <div><div style={{ fontSize: 14.5, fontWeight: 700 }}>{title}</div>{sub && <div style={{ fontSize: 12, color: C.mt }}>{sub}</div>}</div>
     {right}
   </div>
 );
 export const Btn = ({ children, onClick, gold, danger, sm, style, ...rest }) => (
   <button onClick={onClick} style={{
-    display: "inline-flex", alignItems: "center", gap: 5, padding: sm ? ".2rem .58rem" : ".36rem .82rem",
-    borderRadius: 8, fontSize: sm ? 11.5 : 12.5, cursor: "pointer", fontFamily: "inherit", fontWeight: 500,
+    display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 5, padding: sm ? ".3rem .75rem" : ".45rem .95rem",
+    minHeight: sm ? 32 : 38, borderRadius: 9, fontSize: sm ? 12.5 : 13.5, cursor: "pointer", fontFamily: "inherit", fontWeight: 500,
     border: `1px solid ${danger ? "rgba(192,57,43,.3)" : C.bc}`,
     background: gold ? "linear-gradient(135deg,#c9a84c,#b8923c)" : C.cd,
     color: gold ? "#fff" : danger ? C.red : C.ink, ...style,
@@ -78,10 +91,10 @@ export const KCard = ({ label, value, sub, bar = C.gold, delta }) => (
 );
 export const Field = ({ label, children, full }) => (
   <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: ".75rem", gridColumn: full ? "1/-1" : "auto" }}>
-    <label style={{ fontSize: 11, color: C.mt, fontWeight: 600 }}>{label}</label>{children}
+    <label style={{ fontSize: 12.5, color: C.mt, fontWeight: 600 }}>{label}</label>{children}
   </div>
 );
-export const inputStyle = { fontSize: 12.5, border: `0.5px solid ${C.bc}`, borderRadius: 8, padding: ".4rem .7rem", background: C.crm, color: C.ink, outline: "none", fontFamily: "inherit", width: "100%" };
+export const inputStyle = { fontSize: 14, border: `1px solid ${C.bc}`, borderRadius: 9, padding: ".5rem .75rem", minHeight: 38, background: C.crm, color: C.ink, outline: "none", fontFamily: "inherit", width: "100%" };
 export const Inp = (p) => <input {...p} style={{ ...inputStyle, ...(p.style || {}) }} />;
 export const Sel = (p) => <select {...p} style={{ ...inputStyle, ...(p.style || {}) }}>{p.children}</select>;
 
@@ -163,11 +176,12 @@ export function Modal({ title, onClose, children, width = 540 }) {
   );
 }
 export const Table = ({ cols, rows }) => (
-  <div className="nk-tbl-wrap">
+  // nk-tbl-cards: على الهاتف يتحوّل كل صف إلى بطاقة (عنوان العمود بجانب قيمته) بدل التمرير الجانبي — انظر APP_CSS
+  <div className="nk-tbl-wrap nk-tbl-cards">
     <table style={{ width: "100%", borderCollapse: "collapse", tableLayout: "fixed" }}>
-      <thead><tr>{cols.map((c, i) => <th key={i} style={{ width: c.w, textAlign: "right", padding: ".42rem .5rem", color: C.mt, fontWeight: 600, borderBottom: `1px solid ${C.bc}`, fontSize: 11 }}>{c.h}</th>)}</tr></thead>
+      <thead><tr>{cols.map((c, i) => <th key={i} style={{ width: c.w, textAlign: "right", padding: ".42rem .5rem", color: C.mt, fontWeight: 600, borderBottom: `1px solid ${C.bc}`, fontSize: 12 }}>{c.h}</th>)}</tr></thead>
       <tbody>{rows.map((r, ri) => (
-        <tr key={ri} className="nk-row-in" style={{ animationDelay: ri < 20 ? `${ri * 22}ms` : "0ms" }}>{r.map((cell, ci) => <td key={ci} style={{ padding: ".48rem .5rem", borderBottom: `0.5px solid rgba(201,168,76,.09)`, color: C.k2, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{cell}</td>)}</tr>
+        <tr key={ri} className="nk-row-in" style={{ animationDelay: ri < 20 ? `${ri * 22}ms` : "0ms" }}>{r.map((cell, ci) => <td key={ci} data-label={cols[ci]?.h || ""} style={{ padding: ".48rem .5rem", borderBottom: `0.5px solid rgba(201,168,76,.09)`, color: C.k2, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{cell}</td>)}</tr>
       ))}</tbody>
     </table>
   </div>

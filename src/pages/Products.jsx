@@ -139,10 +139,10 @@ export default function Products({ ctx, can }) {
         } />
         <Table cols={[{ h: "الباركود", w: "11%" }, { h: "الاسم", w: "19%" }, { h: "القسم", w: "10%" }, { h: "العبوة", w: "10%" }, { h: "بيع/قطعة", w: "8%" }, { h: "بيع/عبوة", w: "8%" }, { h: "شراء/قطعة", w: "8%" }, { h: "المخزون", w: "8%" }, { h: "الصلاحية", w: "8%" }, { h: "إجراءات", w: "10%" }]}
           rows={pageRows.map(p => [
-            <span><span style={{ fontFamily: "monospace", fontSize: 11, background: C.crm, padding: "2px 6px", borderRadius: 5 }}>{p.bc}</span>{p.barcodes && p.barcodes.length > 0 && <span title={p.barcodes.join(", ")} style={{ fontSize: 9.5, background: C.gold + "22", color: C.gdd, padding: "2px 5px", borderRadius: 5, marginRight: 4, fontWeight: 700 }}>+{p.barcodes.length}</span>}</span>,
+            <span><span style={{ fontFamily: "monospace", fontSize: 11, background: C.crm, padding: "2px 6px", borderRadius: 5 }}>{p.bc}</span>{p.barcodes && p.barcodes.length > 0 && <span title={p.barcodes.join(", ")} style={{ fontSize: 11.5, background: C.gold + "22", color: C.gdd, padding: "2px 5px", borderRadius: 5, marginRight: 4, fontWeight: 700 }}>+{p.barcodes.length}</span>}</span>,
             <span style={{ display: "flex", alignItems: "center", gap: 6 }}>{p.img ? <img src={p.img} alt="" style={{ width: 26, height: 26, borderRadius: 6, objectFit: "cover", flexShrink: 0 }} /> : <span style={{ width: 26, height: 26, borderRadius: 6, background: C.crm, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 13, flexShrink: 0 }}>{p.cat === "games" ? "🎮" : "☕"}</span>}<span style={{ fontWeight: 600 }}>{p.name}</span></span>,
             <Badge tone={p.cat === "games" ? "g" : "a"}>{cats[p.cat] || p.cat}</Badge>,
-            <span>{p.unit}{p.packSize > 1 ? <span style={{ fontSize: 10, color: C.mt }}> (×{p.packSize})</span> : ""}</span>,
+            <span>{p.unit}{p.packSize > 1 ? <span style={{ fontSize: 11.5, color: C.mt }}> (×{p.packSize})</span> : ""}</span>,
             p.sell ? <span style={{ fontWeight: 600, color: C.grn2 }}>{p.sell} {cur}</span> : <span style={{ color: C.mt, fontSize: 11 }}>لم يُسعّر</span>,
             p.packSize > 1 ? (p.sellPack ? <span style={{ fontWeight: 600, color: C.gdd }}>{p.sellPack} {cur}</span> : <span style={{ color: C.mt, fontSize: 11 }}>{p.sell ? fmt(p.sell * p.packSize) + " " + cur : "—"}</span>) : "—",
             p.buy ? p.buy + " " + cur : "—",
@@ -179,7 +179,7 @@ export default function Products({ ctx, can }) {
           <Field label="باركودات إضافية لنفس المنتج (اختياري)" full>
             <Inp value={form.extraBc} onChange={e => set("extraBc", e.target.value)} placeholder="مثال: نكهة عنب، نكهة مانجا — افصل بينها بفاصلة ," />
           </Field>
-          <div style={{ fontSize: 10.5, color: C.mt, marginTop: -6, marginBottom: ".75rem", lineHeight: 1.7 }}>💡 لمنتج له عدة أنواع/نكهات بنفس السعر (كعصير بأنواع عنب/مانجا/برتقال) — أدخل باركود كل نوع هنا مفصولاً بفاصلة، وسيتعرّف عليها الماسح جميعاً كصنف واحد بنفس السعر والمخزون.</div>
+          <div style={{ fontSize: 12, color: C.mt, marginTop: -6, marginBottom: ".75rem", lineHeight: 1.7 }}>💡 لمنتج له عدة أنواع/نكهات بنفس السعر (كعصير بأنواع عنب/مانجا/برتقال) — أدخل باركود كل نوع هنا مفصولاً بفاصلة، وسيتعرّف عليها الماسح جميعاً كصنف واحد بنفس السعر والمخزون.</div>
           <div style={{ display: "flex", gap: 12, alignItems: "center", marginBottom: ".75rem", background: C.crm, borderRadius: 10, padding: ".7rem .85rem" }}>
             <div style={{ width: 64, height: 64, borderRadius: 12, background: C.cd, border: `1px dashed ${C.gold}`, display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden", flexShrink: 0 }}>
               {form.img ? <img src={form.img} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : <span style={{ fontSize: 24, color: C.mt }}>🖼</span>}
@@ -191,7 +191,7 @@ export default function Products({ ctx, can }) {
                 <Btn sm gold onClick={() => imgRef.current?.click()}>📤 {form.img ? "تغيير الصورة" : "رفع صورة"}</Btn>
                 {form.img && <Btn sm onClick={() => set("img", null)}>إزالة</Btn>}
               </div>
-              <div style={{ fontSize: 10, color: C.mt, marginTop: 4 }}>تظهر في الكتالوج ونقطة البيع — أقل من 700KB</div>
+              <div style={{ fontSize: 11.5, color: C.mt, marginTop: 4 }}>تظهر في الكتالوج ونقطة البيع — أقل من 700KB</div>
             </div>
           </div>
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>

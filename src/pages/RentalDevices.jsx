@@ -228,7 +228,7 @@ export default function RentalDevices({ ctx }) {
             <span style={{ color: C.mt, fontWeight: 600 }}>الإجمالي المستحق</span>
             <span style={{ fontWeight: 800, color: C.grn2 }}>{fmt(Math.round(rentModal.dailyRate * (Math.max(1, parseInt(rentForm.days) || 1)) * 100) / 100)} {cur}</span>
           </div>
-          <div style={{ fontSize: 10.5, color: C.mt, marginBottom: 10, lineHeight: 1.7 }}>💡 سيصلك تنبيه في جرس الإشعارات قبل ساعة من انتهاء المدة لتذكير الزبون — يبقى إرسال رسالة التذكير الفعلية بضغطة زر (لأن النظام يعمل من المتصفح ولا يرسل رسائل تلقائياً في الخلفية).</div>
+          <div style={{ fontSize: 12, color: C.mt, marginBottom: 10, lineHeight: 1.7 }}>💡 سيصلك تنبيه في جرس الإشعارات قبل ساعة من انتهاء المدة لتذكير الزبون — يبقى إرسال رسالة التذكير الفعلية بضغطة زر (لأن النظام يعمل من المتصفح ولا يرسل رسائل تلقائياً في الخلفية).</div>
           <div style={{ display: "flex", gap: 8 }}><Btn gold onClick={confirmRent} style={{ flex: 1, justifyContent: "center" }}>✓ تأكيد التأجير والدفع</Btn><Btn onClick={() => setRentModal(null)}>إلغاء</Btn></div>
         </Modal>
       )}

@@ -294,19 +294,19 @@ export default function Bookings({ ctx }) {
                       return (
                         <>
                           <div style={{ fontSize: 21, fontWeight: 700, color: clockColor, fontFamily: "monospace", letterSpacing: 1, margin: ".4rem 0" }}>{over ? "-" : ""}{String(mm).padStart(2, "0")}:{String(ss).padStart(2, "0")}</div>
-                          <div style={{ fontSize: 10, fontWeight: 700, color: labelColor }}>{labelText}</div>
+                          <div style={{ fontSize: 11.5, fontWeight: 700, color: labelColor }}>{labelText}</div>
                         </>
                       );
                     })() : (
                       <>
                         <div style={{ fontSize: 21, fontWeight: 700, color: C.grn2, fontFamily: "monospace", letterSpacing: 1, margin: ".4rem 0" }}>{elapsed(b.startTime)}</div>
-                        <div style={{ fontSize: 10, color: C.mt }}>وقت مفتوح · {b.rate} {cur}/س</div>
+                        <div style={{ fontSize: 11.5, color: C.mt }}>وقت مفتوح · {b.rate} {cur}/س</div>
                       </>
                     )}
                     <div style={{ fontSize: 11.5, color: C.k2, marginTop: 4, marginBottom: 2 }}>👤 {b.customer}</div>
-                    {b.prepaid && <div style={{ fontSize: 10, color: "#1a8c3e", fontWeight: 600 }}>✓ مدفوع مقدماً {fmt(b.prepaidAmount)} {cur} ({b.pay})</div>}
+                    {b.prepaid && <div style={{ fontSize: 11.5, color: "#1a8c3e", fontWeight: 600 }}>✓ مدفوع مقدماً {fmt(b.prepaidAmount)} {cur} ({b.pay})</div>}
                     <button onClick={() => stop(id)} style={{ width: "100%", marginTop: ".6rem", padding: ".4rem", borderRadius: 7, fontSize: 11, fontWeight: 600, cursor: "pointer", border: "none", background: "#e34948", color: "#fff", fontFamily: "inherit" }}>{b.prepaid ? "■ إنهاء الحجز" : "■ إنهاء وإصدار فاتورة"}</button>
-                    {!b.prepaid && <button onClick={() => cancelActive(id)} style={{ width: "100%", marginTop: 4, padding: ".3rem", borderRadius: 7, fontSize: 10, fontWeight: 600, cursor: "pointer", border: `1px solid ${C.bc}`, background: "none", color: C.mt, fontFamily: "inherit" }}>✕ إلغاء دون فاتورة</button>}
+                    {!b.prepaid && <button onClick={() => cancelActive(id)} style={{ width: "100%", marginTop: 4, padding: ".3rem", borderRadius: 7, fontSize: 11.5, fontWeight: 600, cursor: "pointer", border: `1px solid ${C.bc}`, background: "none", color: C.mt, fontFamily: "inherit" }}>✕ إلغاء دون فاتورة</button>}
                   </div>
                 );
               }
@@ -315,8 +315,8 @@ export default function Bookings({ ctx }) {
                 <div key={tb.id} style={{ borderRadius: 13, padding: ".9rem", border: `1px solid ${upcoming ? C.gold + "88" : C.bc}`, background: C.crm }}>
                   <div style={{ fontSize: 13, fontWeight: 700, marginBottom: ".5rem" }}>{TYPE_ICON[tb.type]} {tb.name}</div>
                   <div style={{ fontSize: 26, color: C.mt, textAlign: "center", marginBottom: 2 }}>○</div>
-                  <div style={{ textAlign: "center", fontSize: 10.5, color: C.mt, marginBottom: 8 }}>متاحة · {tb.rate} {cur}/س</div>
-                  {upcoming && <div style={{ textAlign: "center", fontSize: 10, color: C.gdd, fontWeight: 700, background: C.gold + "18", borderRadius: 6, padding: "2px 4px", marginBottom: 6 }}>📅 محجوزة {new Date(upcoming.startAt).toLocaleTimeString("ar-LY", { hour: "2-digit", minute: "2-digit" })} — {upcoming.customerName}</div>}
+                  <div style={{ textAlign: "center", fontSize: 12, color: C.mt, marginBottom: 8 }}>متاحة · {tb.rate} {cur}/س</div>
+                  {upcoming && <div style={{ textAlign: "center", fontSize: 11.5, color: C.gdd, fontWeight: 700, background: C.gold + "18", borderRadius: 6, padding: "2px 4px", marginBottom: 6 }}>📅 محجوزة {new Date(upcoming.startAt).toLocaleTimeString("ar-LY", { hour: "2-digit", minute: "2-digit" })} — {upcoming.customerName}</div>}
                   <button onClick={() => { setType(tb.type); setTableId(tb.id); resetBookingModal(); setModal(true); }} style={{ width: "100%", padding: ".45rem", borderRadius: 8, fontSize: 12, fontWeight: 600, cursor: "pointer", border: "none", background: C.grl, color: "#fff", fontFamily: "inherit" }}>▶ حجز</button>
                 </div>
               );
@@ -399,22 +399,22 @@ export default function Bookings({ ctx }) {
       {modal && (
         <Modal title="حجز جديد" onClose={() => setModal(false)}>
           <Field label="نوع النشاط" full>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 8 }}>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(96px,1fr))", gap: 8 }}>
               {["billiard", "tennis", "football"].map(t => {
                 const count = tablesByType(t).length;
                 return (
                   <div key={t} onClick={() => { setType(t); const first = tablesByType(t)[0]; setTableId(first?.id || null); }} style={{ border: `1px solid ${type === t ? C.gold : C.bc}`, borderRadius: 10, padding: ".6rem", textAlign: "center", cursor: "pointer", background: type === t ? "rgba(201,168,76,.12)" : C.crm, opacity: count ? 1 : .5 }}>
-                    <div style={{ fontSize: 22, marginBottom: 4 }}>{TYPE_ICON[t]}</div><div style={{ fontSize: 11.5, fontWeight: 600 }}>{TYPE_NAME[t]}</div><div style={{ fontSize: 10, color: C.mt, marginTop: 2 }}>{count} طاولة</div>
+                    <div style={{ fontSize: 22, marginBottom: 4 }}>{TYPE_ICON[t]}</div><div style={{ fontSize: 11.5, fontWeight: 600 }}>{TYPE_NAME[t]}</div><div style={{ fontSize: 11.5, color: C.mt, marginTop: 2 }}>{count} طاولة</div>
                   </div>
                 );
               })}
             </div>
           </Field>
           <Field label="اختر الطاولة / الملعب" full>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 7 }}>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(96px,1fr))", gap: 7 }}>
               {tablesByType(type).map(tb => {
                 const isBusy = busy(tb.id);
-                return <div key={tb.id} onClick={() => !isBusy && setTableId(tb.id)} style={{ border: `1px solid ${tableId === tb.id ? C.gold : C.bc}`, borderRadius: 9, padding: ".5rem", textAlign: "center", fontSize: 11.5, fontWeight: 600, cursor: isBusy ? "not-allowed" : "pointer", background: isBusy ? C.redbg : tableId === tb.id ? "rgba(201,168,76,.15)" : C.crm, color: isBusy ? "#922" : C.k2, opacity: isBusy ? .7 : 1 }}>{TYPE_ICON[type]}<br />{tb.name}<br /><span style={{ fontSize: 9, color: C.mt }}>{tb.rate} {cur}/س</span>{isBusy && <><br /><span style={{ fontSize: 9 }}>مشغولة</span></>}</div>;
+                return <div key={tb.id} onClick={() => !isBusy && setTableId(tb.id)} style={{ border: `1px solid ${tableId === tb.id ? C.gold : C.bc}`, borderRadius: 9, padding: ".5rem", textAlign: "center", fontSize: 11.5, fontWeight: 600, cursor: isBusy ? "not-allowed" : "pointer", background: isBusy ? C.redbg : tableId === tb.id ? "rgba(201,168,76,.15)" : C.crm, color: isBusy ? "#922" : C.k2, opacity: isBusy ? .7 : 1 }}>{TYPE_ICON[type]}<br />{tb.name}<br /><span style={{ fontSize: 11, color: C.mt }}>{tb.rate} {cur}/س</span>{isBusy && <><br /><span style={{ fontSize: 11 }}>مشغولة</span></>}</div>;
               })}
               {tablesByType(type).length === 0 && <div style={{ gridColumn: "1/-1", textAlign: "center", color: C.mt, fontSize: 12, padding: ".5rem" }}>لا توجد طاولات لهذا النوع.</div>}
             </div>
@@ -446,18 +446,18 @@ export default function Bookings({ ctx }) {
                 const price = priceForDuration(rateOf(tableId), o.v);
                 return (
                   <div key={o.v} onClick={() => setDuration(o.v)} style={{ border: `1.5px solid ${duration === o.v ? C.gold : C.bc}`, borderRadius: 10, padding: ".55rem .7rem", cursor: "pointer", background: duration === o.v ? C.gold + "14" : C.crm, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                    <div><div style={{ fontSize: 12.5, fontWeight: 700 }}>{o.l}</div><div style={{ fontSize: 9.5, color: C.mt }}>{o.s}</div></div>
+                    <div><div style={{ fontSize: 12.5, fontWeight: 700 }}>{o.l}</div><div style={{ fontSize: 11.5, color: C.mt }}>{o.s}</div></div>
                     <div style={{ fontSize: 13, fontWeight: 700, color: o.v === "open" ? C.mt : C.grn2 }}>{o.v === "open" ? "حسب الوقت" : fmt(price) + " " + cur}</div>
                   </div>
                 );
               })}
             </div>
-            {bookMode === "later" && <div style={{ fontSize: 10.5, color: C.mt, marginTop: 4 }}>الحجز المسبق يتطلب مدة محددة (لا وقت مفتوح) حتى يمكن فحص تعارضه مع حجوزات أخرى.</div>}
+            {bookMode === "later" && <div style={{ fontSize: 12, color: C.mt, marginTop: 4 }}>الحجز المسبق يتطلب مدة محددة (لا وقت مفتوح) حتى يمكن فحص تعارضه مع حجوزات أخرى.</div>}
           </Field>
 
           {(duration !== "open" || bookMode === "later") && (
             <Field label="طريقة الدفع" full>
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 6 }}>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(72px,1fr))", gap: 6 }}>
                 {["كاش", "بطاقة", "تحويل", "آجل"].map(m => (
                   <div key={m} onClick={() => (m !== "آجل" || bkCustomerId) && setBkPay(m)} title={m === "آجل" && !bkCustomerId ? "اختر زبوناً مسجَّلاً أولاً" : undefined} style={{ border: `1px solid ${bkPay === m ? C.gold : C.bc}`, borderRadius: 8, padding: ".45rem", textAlign: "center", cursor: m === "آجل" && !bkCustomerId ? "not-allowed" : "pointer", fontSize: 12, fontWeight: bkPay === m ? 700 : 500, background: bkPay === m ? C.gold + "14" : C.crm, color: bkPay === m ? C.grn2 : C.k2, opacity: m === "آجل" && !bkCustomerId ? .45 : 1 }}>{m}</div>
                 ))}
@@ -502,7 +502,7 @@ export default function Bookings({ ctx }) {
                   <div key={tb.id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", background: C.crm, borderRadius: 8, padding: ".5rem .75rem", marginBottom: 5 }}>
                     <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                       <span style={{ fontSize: 16 }}>{TYPE_ICON[t]}</span>
-                      <div><div style={{ fontSize: 12.5, fontWeight: 600 }}>{tb.name}</div><div style={{ fontSize: 10.5, color: C.mt }}>{tb.rate} {cur} / ساعة{busy(tb.id) && " · مشغولة الآن"}</div></div>
+                      <div><div style={{ fontSize: 12.5, fontWeight: 600 }}>{tb.name}</div><div style={{ fontSize: 12, color: C.mt }}>{tb.rate} {cur} / ساعة{busy(tb.id) && " · مشغولة الآن"}</div></div>
                     </div>
                     <div style={{ display: "flex", gap: 5 }}>
                       <Btn sm onClick={() => setEditTable({ ...tb, rate: String(tb.rate) })}>تعديل</Btn>
@@ -520,10 +520,10 @@ export default function Bookings({ ctx }) {
       {editTable && (
         <Modal title={editTable.id ? "تعديل طاولة" : "إضافة طاولة جديدة"} onClose={() => setEditTable(null)} width={420}>
           <Field label="نوع النشاط">
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 6 }}>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(96px,1fr))", gap: 6 }}>
               {["billiard", "tennis", "football"].map(t => (
                 <div key={t} onClick={() => setEditTable(e => ({ ...e, type: t, rate: e.rate || String(TYPE_DEFAULT_RATE[t]) }))} style={{ border: `1px solid ${editTable.type === t ? C.gold : C.bc}`, borderRadius: 8, padding: ".5rem", textAlign: "center", cursor: "pointer", background: editTable.type === t ? "rgba(201,168,76,.12)" : C.crm }}>
-                  <div style={{ fontSize: 18 }}>{TYPE_ICON[t]}</div><div style={{ fontSize: 10.5, fontWeight: 600 }}>{TYPE_NAME[t]}</div>
+                  <div style={{ fontSize: 18 }}>{TYPE_ICON[t]}</div><div style={{ fontSize: 12, fontWeight: 600 }}>{TYPE_NAME[t]}</div>
                 </div>
               ))}
             </div>

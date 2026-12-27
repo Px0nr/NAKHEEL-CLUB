@@ -7,7 +7,7 @@ import { rangePreset, QUICK_RANGES } from "../utils/analytics.js";
 import { downloadCsv, downloadExcel } from "../utils/exportTable.js";
 import { DB } from "../db/db.js";
 
-const labelMini = { fontSize: 10, color: C.mt, fontWeight: 600, marginBottom: 2 };
+const labelMini = { fontSize: 11.5, color: C.mt, fontWeight: 600, marginBottom: 2 };
 const PAGE_SIZE = 20;
 
 /* ============================ PURCHASES ============================ */

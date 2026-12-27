@@ -212,7 +212,7 @@ export default function CapitalLedger({ ctx }) {
             </div>
           </Field>
           <Field label="ملاحظة (اختياري)"><Inp value={f.note} onChange={e => setF({ ...f, note: e.target.value })} placeholder={f.type === "ضخ رأس مال" ? "مثال: رأس مال افتتاحي" : "مثال: سحب أرباح شخصية"} /></Field>
-          <div style={{ fontSize: 10.5, color: C.mt, margin: "4px 0 12px", lineHeight: 1.7 }}>💡 استخدم «ضخ سيولة» عند إضافة أموال جديدة للنادي (رأس مال افتتاحي أو دعم إضافي)، و«سحب مالك» عند سحب أرباح لنفسك — كلاهما يُحتسب في كشف الحساب والرصيد الحالي فوراً.</div>
+          <div style={{ fontSize: 12, color: C.mt, margin: "4px 0 12px", lineHeight: 1.7 }}>💡 استخدم «ضخ سيولة» عند إضافة أموال جديدة للنادي (رأس مال افتتاحي أو دعم إضافي)، و«سحب مالك» عند سحب أرباح لنفسك — كلاهما يُحتسب في كشف الحساب والرصيد الحالي فوراً.</div>
           <div style={{ display: "flex", gap: 8 }}><Btn gold onClick={saveMove} style={{ flex: 1, justifyContent: "center" }}>✓ {editingId ? "حفظ التعديلات" : "تسجيل الحركة"}</Btn><Btn onClick={() => { setModal(false); setEditingId(null); }}>إلغاء</Btn></div>
         </Modal>
       )}

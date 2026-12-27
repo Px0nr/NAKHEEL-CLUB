@@ -214,10 +214,10 @@ export default function Insights({ ctx }) {
             </div>
             <div style={{ textAlign: "center" }}>
               <div style={{ fontSize: 22, fontWeight: 800, color: projection.delta >= 0 ? "#8ee6a8" : "#ff9b9b" }}>{projection.delta >= 0 ? "▲" : "▼"} {Math.abs(projection.delta)}%</div>
-              <div style={{ fontSize: 10.5, color: "rgba(255,255,255,.7)" }}>مقارنة بالفترة المكافئة الكاملة الماضية<br />({fmt(projection.prevFullTotal)} {cur})</div>
+              <div style={{ fontSize: 12, color: "rgba(255,255,255,.7)" }}>مقارنة بالفترة المكافئة الكاملة الماضية<br />({fmt(projection.prevFullTotal)} {cur})</div>
             </div>
             <div style={{ minWidth: 140 }}>
-              <div style={{ display: "flex", justifyContent: "space-between", fontSize: 10.5, color: "rgba(255,255,255,.75)", marginBottom: 4 }}><span>اكتملت الفترة</span><span>{projection.pctComplete}%</span></div>
+              <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, color: "rgba(255,255,255,.75)", marginBottom: 4 }}><span>اكتملت الفترة</span><span>{projection.pctComplete}%</span></div>
               <div style={{ height: 8, borderRadius: 4, background: "rgba(255,255,255,.2)", overflow: "hidden" }}><div style={{ width: projection.pctComplete + "%", height: "100%", background: C.gold }} /></div>
             </div>
           </div>
