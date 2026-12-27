@@ -54,25 +54,30 @@ export const HubIcon = ({ id, size = 18, ...rest }) => (
   </svg>
 );
 
-export function PageTop({ title, action }) {
+export function PageTop({ title, action, sub }) {
   return (
-    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "1.1rem", flexWrap: "wrap", gap: 8 }}>
-      <div style={{ fontSize: 20, fontWeight: 800 }}>{title}</div>
+    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "1.2rem", flexWrap: "wrap", gap: 8 }}>
+      <div>
+        <div style={{ fontSize: 22, fontWeight: 900, letterSpacing: "-.2px" }}>{title}</div>
+        {/* خط ذهبي قصير تحت العنوان — توقيع بصري موحّد لكل الصفحات */}
+        <div style={{ width: 44, height: 3, borderRadius: 3, marginTop: 6, background: `linear-gradient(90deg, ${C.gold}, ${C.gld})` }} />
+        {sub && <div style={{ fontSize: 13, color: C.mt, marginTop: 6 }}>{sub}</div>}
+      </div>
       <div style={{ display: "flex", gap: 7 }}>{action}</div>
     </div>
   );
 }
 export const Card = ({ children, style, className }) => (
-  <div className={"nk-theme-transition" + (className ? " " + className : "")} style={{ background: C.cd, border: `0.5px solid ${C.bc}`, borderRadius: 13, padding: ".95rem 1.05rem", boxShadow: "0 1px 2px rgba(20,67,31,.03)", ...style }}>{children}</div>
+  <div className={"nk-theme-transition" + (className ? " " + className : "")} style={{ background: C.cd, border: `1px solid ${C.bc}`, borderRadius: 16, padding: "1.05rem 1.15rem", boxShadow: "0 1px 2px rgba(20,67,31,.04), 0 6px 18px rgba(20,67,31,.05)", ...style }}>{children}</div>
 );
 export const CardHead = ({ title, sub, right }) => (
   <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: ".85rem", flexWrap: "wrap", gap: 6 }}>
-    <div><div style={{ fontSize: 14.5, fontWeight: 700 }}>{title}</div>{sub && <div style={{ fontSize: 12, color: C.mt }}>{sub}</div>}</div>
+    <div><div style={{ fontSize: 15, fontWeight: 800 }}>{title}</div>{sub && <div style={{ fontSize: 12, color: C.mt }}>{sub}</div>}</div>
     {right}
   </div>
 );
-export const Btn = ({ children, onClick, gold, danger, sm, style, ...rest }) => (
-  <button onClick={onClick} style={{
+export const Btn = ({ children, onClick, gold, danger, sm, style, className, ...rest }) => (
+  <button onClick={onClick} className={"nk-btn" + (gold ? " nk-btn-gold" : "") + (className ? " " + className : "")} style={{
     display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 5, padding: sm ? ".3rem .75rem" : ".45rem .95rem",
     minHeight: sm ? 32 : 38, borderRadius: 9, fontSize: sm ? 12.5 : 13.5, cursor: "pointer", fontFamily: "inherit", fontWeight: 500,
     border: `1px solid ${danger ? "rgba(192,57,43,.3)" : C.bc}`,
@@ -81,10 +86,12 @@ export const Btn = ({ children, onClick, gold, danger, sm, style, ...rest }) => 
   }} {...rest}>{children}</button>
 );
 export const KCard = ({ label, value, sub, bar = C.gold, delta }) => (
-  <div className="nk-kcard" style={{ background: C.cd, border: `0.5px solid ${C.bc}`, borderRadius: 13, padding: ".85rem 1rem", position: "relative", overflow: "hidden", boxShadow: "0 1px 2px rgba(20,67,31,.04)" }}>
+  <div className="nk-kcard" style={{ background: `linear-gradient(160deg, ${bar}12, ${C.cd} 55%)`, border: `1px solid ${C.bc}`, borderRadius: 16, padding: "1rem 1.1rem", position: "relative", overflow: "hidden", boxShadow: "0 1px 2px rgba(20,67,31,.04), 0 6px 18px rgba(20,67,31,.05)" }}>
     <div className="nk-kcard-bar" style={{ position: "absolute", top: 0, right: 0, width: 4, height: "100%", background: bar }} />
-    <div style={{ fontSize: T.font.xs, color: C.mt, marginBottom: ".18rem", fontWeight: 500 }}>{label}</div>
-    <div style={{ fontSize: T.font.num, fontWeight: 700, lineHeight: 1 }}>{value}</div>
+    {/* دائرة لونية خافتة في الزاوية — عمق بصري خفيف بلا صور */}
+    <div aria-hidden style={{ position: "absolute", left: -26, top: -26, width: 90, height: 90, borderRadius: "50%", background: bar, opacity: .08 }} />
+    <div style={{ fontSize: T.font.xs + .5, color: C.mt, marginBottom: ".3rem", fontWeight: 600 }}>{label}</div>
+    <div style={{ fontSize: T.font.num + 2, fontWeight: 800, lineHeight: 1.1 }}>{value}</div>
     {sub && <div style={{ fontSize: T.font.xs - 1, color: C.mt, marginTop: 2 }}>{sub}</div>}
     {delta && <div style={{ fontSize: 11, marginTop: ".28rem", fontWeight: 500, color: delta.up ? "#1a8c3e" : C.red }}>{delta.up ? "▲" : "▼"} {delta.text}</div>}
   </div>

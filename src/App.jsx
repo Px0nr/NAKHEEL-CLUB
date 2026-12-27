@@ -101,7 +101,22 @@ const APP_CSS = (gold, touch, anim) => `
         @keyframes nkRowIn { from{opacity:0; transform:translateY(4px)} to{opacity:1; transform:none} }
         .nk-page { animation: ${anim ? "nkFadeUp .35s ease" : "none"}; }
         .nk-nav-item { transition: ${anim ? "background .18s, color .18s, border-color .18s, transform .18s" : "none"}; }
-        .nk-nav-item:hover { transform: translateX(4px); }
+        .nk-nav-item:hover { transform: translateX(-3px); background: rgba(255,255,255,.07); }
+        /* ---- لمسات الهوية والتفاعل ---- */
+        .nk-brand-logo { transition: ${anim ? "transform .35s cubic-bezier(.2,.8,.2,1), filter .35s" : "none"}; }
+        .nk-brand-logo:hover { transform: rotate(-6deg) scale(1.06); filter: drop-shadow(0 0 10px ${gold}88); }
+        .nk-btn { transition: ${anim ? "transform .16s ease, box-shadow .2s ease, background-position .5s ease, border-color .2s" : "none"}; }
+        .nk-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(20,67,31,.12); border-color: ${gold}88 !important; }
+        .nk-btn:active { transform: translateY(0) scale(.97); box-shadow: none; }
+        .nk-btn-gold { background-size: 200% 100% !important; background-image: linear-gradient(110deg, ${gold} 0%, #b8923c 45%, #e6c66f 55%, ${gold} 100%) !important; }
+        .nk-btn-gold:hover { background-position: 100% 0 !important; box-shadow: 0 8px 20px ${gold}55; }
+        .nk-stat-chip { display: inline-flex; align-items: baseline; gap: 8px; padding: 6px 12px; border-radius: 10px; font-size: 13px; }
+        .nk-stat-chip b { font-size: 15px; font-weight: 800; }
+        /* ظهور متتابع لكتل الصفحة عند فتحها */
+        .nk-page > * { animation: ${anim ? "nkFadeUp .45s cubic-bezier(.2,.8,.2,1) both" : "none"}; }
+        .nk-page > *:nth-child(2) { animation-delay: .05s; } .nk-page > *:nth-child(3) { animation-delay: .1s; }
+        .nk-page > *:nth-child(4) { animation-delay: .15s; } .nk-page > *:nth-child(5) { animation-delay: .2s; }
+        .nk-page > *:nth-child(6) { animation-delay: .25s; } .nk-page > *:nth-child(n+7) { animation-delay: .3s; }
         .nk-card-hover { transition: ${anim ? "transform .2s, box-shadow .2s" : "none"}; }
         .nk-card-hover:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,.10); }
         .nk-kcard { animation: ${anim ? "nkKCardIn .4s cubic-bezier(.2,.8,.2,1) both" : "none"}; transition: ${anim ? "transform .18s ease, box-shadow .18s ease" : "none"}; }
@@ -550,7 +565,7 @@ function NakheelApp() {
 
 
   return (
-    <div dir="rtl" style={{ fontFamily: "'Tajawal',sans-serif", background: C.pg, color: C.ink, minHeight: "100vh", fontSize: T.font.base, transition: settings.animations ? "background .4s ease, color .4s ease" : "none" }}>
+    <div dir="rtl" style={{ fontFamily: "'Tajawal',sans-serif", background: `radial-gradient(1100px 520px at 100% -10%, ${C.gold}1f, transparent 60%), radial-gradient(900px 500px at -10% 110%, ${C.grl}14, transparent 60%), ${C.pg}`, backgroundAttachment: "fixed", color: C.ink, minHeight: "100vh", fontSize: T.font.base, transition: settings.animations ? "background .4s ease, color .4s ease" : "none" }}>
       <style>{appCss}</style>
 
       {/* إنذار فشل الحفظ — يعلو كل شيء ولا يُغلق: ما دام ظاهراً فالعمل الجديد لا يُحفظ */}
@@ -590,32 +605,41 @@ function NakheelApp() {
       )}
 
       {/* SIDEBAR */}
-      <div className="nk-print-hide" style={{ position: "fixed", top: 0, right: 0, width: isTab ? 260 : 225, height: "100vh", background: `linear-gradient(180deg,${C.grn} 0%, ${C.dark ? "#0a0906" : "#0e3318"} 100%)`, overflowY: "auto", zIndex: 100, display: "flex", flexDirection: "column",
+      <div className="nk-print-hide" style={{ position: "fixed", top: 0, right: 0, width: isTab ? 270 : 240, height: "100vh", background: `linear-gradient(180deg,${C.grn} 0%, ${C.dark ? "#0a0906" : "#0e3318"} 100%)`, overflowY: "auto", zIndex: 100, display: "flex", flexDirection: "column",
         transform: isTab ? (navOpen ? "translateX(0)" : "translateX(100%)") : "none",
         transition: "transform .28s ease" + (settings.animations ? ", background .4s ease" : ""),
         boxShadow: isTab && navOpen ? "-8px 0 30px rgba(0,0,0,.35)" : "none" }}>
         {isTab && (
           <button onClick={() => setNavOpen(false)} style={{ position: "absolute", top: 10, left: 10, background: "rgba(255,255,255,.12)", border: "none", color: "#fff", borderRadius: 8, fontSize: 15, width: 30, height: 30, cursor: "pointer" }}>✕</button>
         )}
-        <div style={{ padding: "1.1rem .9rem", borderBottom: `1px solid ${C.gold}40`, display: "flex", alignItems: "center", gap: 9, background: "rgba(0,0,0,.12)", position: "relative" }}>
-          {settings.logo
-            ? <img src={settings.logo} alt="logo" style={{ width: 46, height: 46, borderRadius: 10, objectFit: "cover", flexShrink: 0 }} />
-            : <Crest size={46} />}
-          <div style={{ flex: 1, minWidth: 0 }}><div style={{ fontSize: 14, fontWeight: 900, color: C.gld }}>{settings.clubName}</div><div style={{ fontSize: 11, color: C.gld + "8c", marginTop: 1 }}>{settings.clubSub}</div></div>
+        <div style={{ padding: "1rem .9rem .85rem", borderBottom: `1px solid ${C.gold}33`, display: "flex", flexDirection: "column", gap: 12, background: "linear-gradient(180deg, rgba(0,0,0,.18), rgba(0,0,0,.04))", position: "relative" }}>
+          {/* صف الهوية وحده — كانت أزرار الأدوات بجانبه فتضيّق اسم النادي حتى يتداخل معها */}
+          <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
+            {settings.logo
+              ? <img src={settings.logo} alt="logo" className="nk-brand-logo" style={{ width: 46, height: 46, borderRadius: 12, objectFit: "cover", flexShrink: 0 }} />
+              : <span className="nk-brand-logo" style={{ display: "flex" }}><Crest size={46} /></span>}
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div style={{ fontSize: 16, fontWeight: 900, color: C.gld, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{settings.clubName}</div>
+              <div style={{ fontSize: 11.5, color: C.gld + "99", marginTop: 2, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{settings.clubSub}</div>
+            </div>
+          </div>
+          {/* شريط الأدوات في صف مستقل تحت الهوية */}
+          <div style={{ display: "flex", gap: 6 }}>
           <button onClick={() => goPage("settings")} title={
             DB.mode === "supabase" ? "سحابية — Supabase (متزامنة بين الأجهزة)"
               : DB.mode === "local" ? "محلية — محفوظة على هذا الجهاز فقط"
               : "مؤقتة — في الذاكرة فقط، ستُفقد عند التحديث"
-          } style={{ position: "relative", background: "rgba(255,255,255,.1)", border: "none", borderRadius: 10, width: 38, height: 38, cursor: "pointer", fontSize: 14, color: DB.mode === "supabase" ? "#4ee08a" : DB.mode === "local" ? C.gld : "#ff7a70", flexShrink: 0 }}>
+          } style={{ position: "relative", background: "rgba(255,255,255,.1)", border: "none", borderRadius: 10, flex: 1, height: 38, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", fontSize: 14, color: DB.mode === "supabase" ? "#4ee08a" : DB.mode === "local" ? C.gld : "#ff7a70", flexShrink: 0 }}>
             <HubIcon id={DB.mode === "supabase" ? "cloud" : DB.mode === "local" ? "disk" : "warn"} size={18} />
           </button>
-          <button onClick={() => setCmdOpen(true)} title="بحث شامل (Ctrl+K)" style={{ position: "relative", background: "rgba(255,255,255,.1)", border: "none", borderRadius: 10, width: 38, height: 38, cursor: "pointer", fontSize: 14, color: C.gld, flexShrink: 0 }}>
+          <button onClick={() => setCmdOpen(true)} title="بحث شامل (Ctrl+K)" style={{ position: "relative", background: "rgba(255,255,255,.1)", border: "none", borderRadius: 10, flex: 1, height: 38, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", fontSize: 14, color: C.gld, flexShrink: 0 }}>
             <HubIcon id="search" size={18} />
           </button>
-          <button onClick={() => setNotifOpen(o => !o)} title="التنبيهات" style={{ position: "relative", background: "rgba(255,255,255,.1)", border: "none", borderRadius: 10, width: 38, height: 38, cursor: "pointer", fontSize: 15, color: C.gld, flexShrink: 0 }}>
+          <button onClick={() => setNotifOpen(o => !o)} title="التنبيهات" style={{ position: "relative", background: "rgba(255,255,255,.1)", border: "none", borderRadius: 10, flex: 1, height: 38, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", fontSize: 15, color: C.gld, flexShrink: 0 }}>
             <HubIcon id="bell" size={18} />
             {notifications.length > 0 && <span style={{ position: "absolute", top: -4, left: -4, background: "#e34948", color: "#fff", fontSize: 9.5, fontWeight: 700, minWidth: 16, height: 16, borderRadius: 8, display: "flex", alignItems: "center", justifyContent: "center", padding: "0 3px" }}>{notifications.length}</span>}
           </button>
+          </div>
           {notifOpen && (
             <>
               <div onClick={() => setNotifOpen(false)} style={{ position: "fixed", inset: 0, zIndex: 149 }} />
@@ -644,11 +668,12 @@ function NakheelApp() {
                   onClick={() => { if (!isActiveHub) goPage(tabs[0].id); }}
                   className="nk-nav-item"
                   style={{
-                    display: "flex", alignItems: "center", gap: 10, padding: ".62rem .95rem", cursor: "pointer",
-                    fontSize: T.font.sm, fontWeight: isActiveHub ? 800 : 600,
-                    color: isActiveHub ? C.gld : "rgba(255,255,255,.72)",
-                    borderRight: isActiveHub ? `3px solid ${C.gold}` : "3px solid transparent",
-                    background: isActiveHub ? C.gold + "1c" : "transparent",
+                    display: "flex", alignItems: "center", gap: 10, padding: ".62rem .8rem", margin: "2px 10px", borderRadius: 11, cursor: "pointer",
+                    fontSize: T.font.sm + .5, fontWeight: isActiveHub ? 800 : 600,
+                    color: isActiveHub ? C.gld : "rgba(255,255,255,.74)",
+                    // المركز النشط: خلفية ذهبية شفافة مع خط ذهبي داخلي على جهة البداية (اليمين)
+                    background: isActiveHub ? `linear-gradient(270deg, ${C.gold}33, ${C.gold}10)` : undefined,
+                    boxShadow: isActiveHub ? `inset -3px 0 0 ${C.gold}` : "none",
                   }}>
                   <span style={{ width: 18, display: "flex", justifyContent: "center", flexShrink: 0 }}><HubIcon id={h.icon} size={17} /></span>
                   <span style={{ flex: 1 }}>{h.label}</span>
@@ -664,10 +689,10 @@ function NakheelApp() {
                   <div style={{ padding: "2px 0 4px" }}>
                     {tabs.map((it) => (
                       <div key={it.id} onClick={() => goPage(it.id)} className="nk-nav-item"
-                        style={{ display: "flex", alignItems: "center", gap: 8, padding: ".42rem .95rem .42rem 1.6rem", cursor: "pointer", fontSize: T.font.xs + 1,
-                          color: page === it.id ? "#fff" : "rgba(255,255,255,.58)",
-                          background: page === it.id ? "rgba(255,255,255,.08)" : "transparent" }}>
-                        <span style={{ opacity: .5, fontSize: 4 }}>●</span>{it.label}
+                        style={{ display: "flex", alignItems: "center", gap: 9, padding: ".45rem 1.9rem .45rem .8rem", margin: "1px 10px", borderRadius: 9, cursor: "pointer", fontSize: T.font.xs + 1,
+                          color: page === it.id ? C.gld : "rgba(255,255,255,.6)", fontWeight: page === it.id ? 700 : 500,
+                          background: page === it.id ? "rgba(255,255,255,.08)" : undefined }}>
+                        <span style={{ width: 6, height: 6, borderRadius: "50%", flexShrink: 0, background: page === it.id ? C.gold : "rgba(255,255,255,.3)", boxShadow: page === it.id ? `0 0 0 3px ${C.gold}33` : "none" }} />{it.label}
                         {it.id === "alerts" && overdueAlerts.length > 0 && (
                           <span style={{ marginRight: "auto", background: "#e34948", color: "#fff", fontSize: 9.5, fontWeight: 700, minWidth: 16, height: 16, borderRadius: 8, display: "flex", alignItems: "center", justifyContent: "center", padding: "0 4px" }}>{overdueAlerts.length}</span>
                         )}
@@ -689,7 +714,7 @@ function NakheelApp() {
       </div>
 
       {/* MAIN */}
-      <div className="nk-print-hide" style={{ marginRight: isTab ? 0 : 225, minHeight: "100vh", padding: isTab ? ".9rem .8rem" : "1.1rem 1.4rem" }}>
+      <div className="nk-print-hide" style={{ marginRight: isTab ? 0 : 240, minHeight: "100vh", padding: isTab ? ".9rem .8rem" : "1.1rem 1.4rem" }}>
         <div className="nk-page" key={page}>
         <ErrorBoundary resetKey={page} onReset={() => setPage("dashboard")}>
         <Suspense fallback={<div style={{ textAlign: "center", padding: "3rem 0", color: C.mt, fontSize: 13 }}>⏳ جارٍ التحميل...</div>}>

@@ -1,7 +1,9 @@
 import { useMemo, useState } from "react";
 import { C, T, fmt } from "../constants/theme.js";
 import { PageTop, Badge, Btn, KCard, Card, CardHead, Table, HubIcon } from "../components/ui.jsx";
-import { MiniBars, Donut, RankBarChart } from "../components/charts.jsx";
+import { Donut, RankBarChart, ForecastChart } from "../components/charts.jsx";
+import AnimatedNumber from "../components/AnimatedNumber.jsx";
+import { dailyRevenue, forecastDaily } from "../utils/forecast.js";
 import { categoryTotals, toSegments, pctDelta, profitOnDate, topItemsOnDate } from "../utils/analytics.js";
 import { todayISO, daysBetween, arDate } from "../utils/format.js";
 
@@ -55,6 +57,20 @@ export default function Dashboard({ ctx, go }) {
     }
     return { days, prevWeekDays, profit, labels, max: Math.max(1000, ...days, ...prevWeekDays) };
   }, [invoices, expenses, waste]);
+
+  // تاريخ 28 يوماً للنموذج، ويُعرض منه آخر 21 يوماً مع توقع الأيام السبعة القادمة
+  const fc = useMemo(() => {
+    const hist28 = dailyRevenue(invoices, todayISO(), 28);
+    const forecast = forecastDaily(hist28, 7);
+    const last7Sum = hist28.slice(-7).reduce((s, d) => s + d.value, 0);
+    const prev7Sum = hist28.slice(-14, -7).reduce((s, d) => s + d.value, 0);
+    return {
+      history: hist28.slice(-21), forecast,
+      next7: forecast.reduce((s, d) => s + d.value, 0),
+      avg: hist28.reduce((s, d) => s + d.value, 0) / 28,
+      trend: pctDelta(last7Sum, prev7Sum), hasPrev: prev7Sum > 0,
+    };
+  }, [invoices]);
 
   const todayISOv = new Date().toISOString().split("T")[0];
   const todayRev = invoices.filter(v => v.date === todayISOv && v.status === "مدفوعة").reduce((s, v) => s + v.total, 0);
@@ -158,20 +174,36 @@ export default function Dashboard({ ctx, go }) {
         })}
       </div>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(160px,1fr))", gap: 11, marginBottom: "1.1rem" }}>
-        <KCard label="الإيرادات" value={fmt(periodTotals.revenue)} sub={cur} bar="#1a8c3e" />
-        <KCard label="تكلفة البضاعة المباعة" value={fmt(periodTotals.cogs)} sub={cur} bar="#c77" />
-        <KCard label="المصاريف" value={fmt(periodTotals.expTotal)} sub={cur} bar={C.red} />
-        <KCard label="صافي الربح" value={fmt(periodTotals.profit)} sub={`${periodTotals.revenue ? ((periodTotals.profit / periodTotals.revenue) * 100).toFixed(1) : 0}% هامش`} bar={C.gold} />
+        <KCard label="الإيرادات" value={<AnimatedNumber value={periodTotals.revenue} />} sub={cur} bar="#1a8c3e" />
+        <KCard label="تكلفة البضاعة المباعة" value={<AnimatedNumber value={periodTotals.cogs} />} sub={cur} bar="#c77" />
+        <KCard label="المصاريف" value={<AnimatedNumber value={periodTotals.expTotal} />} sub={cur} bar={C.red} />
+        <KCard label="صافي الربح" value={<AnimatedNumber value={periodTotals.profit} />} sub={`${periodTotals.revenue ? ((periodTotals.profit / periodTotals.revenue) * 100).toFixed(1) : 0}% هامش`} bar={C.gold} />
       </div>
 
       <div style={{ display: "grid", gridTemplateColumns: ctx.scr?.isTab ? "1fr" : "3fr 2fr", gap: 11, marginBottom: "1.1rem" }}>
         <Card className="nk-card-hover">
-          <CardHead title="الإيراد اليومي — آخر 7 أيام" sub={`${cur} — الخط المتقطع: نفس اليوم الأسبوع الماضي`} />
-          <MiniBars data={last7.days} prevData={last7.prevWeekDays} max={last7.max} color={C.grl} labels={last7.labels} cur={cur} profitData={last7.profit} />
-          <div style={{ display: "flex", justifyContent: "space-around", fontSize: 11.5, color: C.mt, marginTop: 4 }}>{last7.labels.map((m, i) => <span key={i}>{m}</span>)}</div>
-          <div style={{ display: "flex", alignItems: "center", gap: 5, fontSize: 12, color: C.mt, marginTop: 8 }}>
-            <span style={{ width: 14, height: 2, background: C.gold, display: "inline-block", borderRadius: 1 }} />
-            صافي الربح اليومي — نقطة حمراء تعني يوم خسارة
+          <CardHead title="الإيراد اليومي والتوقع" sub={`آخر 21 يوماً، ثم تقدير الأيام السبعة القادمة — ${cur}`} />
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 10 }}>
+            <div className="nk-stat-chip" style={{ background: C.gold + "18", border: `1px solid ${C.gold}44` }}>
+              <span style={{ color: C.mt }}>متوقع خلال 7 أيام</span>
+              <b style={{ color: C.dark ? C.gld : C.gdd }}>{fc.forecast.length ? <><AnimatedNumber value={Math.round(fc.next7)} /> {cur}</> : "—"}</b>
+            </div>
+            <div className="nk-stat-chip" style={{ background: C.crm, border: `1px solid ${C.bc}` }}>
+              <span style={{ color: C.mt }}>متوسط يومي (28 يوماً)</span>
+              <b><AnimatedNumber value={Math.round(fc.avg * 10) / 10} /> {cur}</b>
+            </div>
+            {fc.hasPrev && (
+              <div className="nk-stat-chip" style={{ background: C.crm, border: `1px solid ${C.bc}` }}>
+                <span style={{ color: C.mt }}>هذا الأسبوع مقابل السابق</span>
+                <b style={{ color: fc.trend >= 0 ? "#1a8c3e" : C.red }}>{fc.trend >= 0 ? "▲" : "▼"} {Math.abs(fc.trend)}%</b>
+              </div>
+            )}
+          </div>
+          <ForecastChart history={fc.history} forecast={fc.forecast} cur={cur} />
+          <div style={{ fontSize: 12, color: C.mt, marginTop: 6 }}>
+            {fc.forecast.length
+              ? "التوقع تقدير تقريبي مبني على نمط أيام الأسبوع والاتجاه العام في آخر 28 يوماً، والمساحة الذهبية مدى التقدير المرجّح."
+              : "يظهر التوقع بعد تسجيل مبيعات في أسبوع واحد على الأقل."}
           </div>
         </Card>
         <Card className="nk-card-hover">

@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { C, fmt } from "../constants/theme.js";
 import { useMotion, gsap, EASE, D } from "../utils/motion.js";
 import AnimatedNumber from "./AnimatedNumber.jsx";
@@ -444,6 +444,132 @@ export function RankBarChart({ data, color, cur }) {
           </div>
         </div>
       ))}
+      <ChartTip tip={tip} />
+    </div>
+  );
+}
+
+/* =========================================================================
+   رسم الإيراد اليومي مع التنبؤ — تاريخ فعلي (خط ومساحة) ثم أيام قادمة
+   (خط متقطع ونطاق تقديري ذهبي). عرضه يُقاس فعلياً (ResizeObserver) بدل
+   مطّ viewBox ثابت، فلا تتشوّه الخطوط والنصوص على الشاشات العريضة.
+   ========================================================================= */
+const shortDate = (iso) => { const [, m, d] = iso.split("-"); return `${+d}/${+m}`; };
+const DAY_NAMES = ["الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
+const dayName = (iso) => DAY_NAMES[new Date(iso + "T00:00:00Z").getUTCDay()];
+
+export function ForecastChart({ history, forecast = [], cur, height = 230, color = C.grl, fcColor = C.gold }) {
+  const { boxRef, tip, showAtPoint, hide } = useChartTip();
+  const [W, setW] = useState(640);
+  useEffect(() => {
+    const el = boxRef.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(([e]) => setW(Math.max(280, Math.round(e.contentRect.width))));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [boxRef]);
+
+  const H = height, padL = 10, padR = 48, padT = 14, padB = 26;
+  const all = [...history.map(h => ({ ...h, fc: false })), ...forecast.map(f => ({ ...f, fc: true }))];
+  const n = all.length;
+  const rawMax = Math.max(1, ...history.map(h => h.value), ...forecast.map(f => f.high ?? f.value));
+  // سقف "مستدير" للمحور: 1، 2، 5 × 10ⁿ — أرقام مقروءة بدل 1,137.4
+  const niceMax = (() => { const p = 10 ** Math.floor(Math.log10(rawMax)); const r = rawMax / p; return (r <= 1 ? 1 : r <= 2 ? 2 : r <= 5 ? 5 : 10) * p; })();
+  const x = (i) => n <= 1 ? W / 2 : padL + (i / (n - 1)) * (W - padL - padR);
+  const y = (v) => H - padB - (v / niceMax) * (H - padT - padB);
+  const lastHist = history.length - 1;
+
+  const line = (pts) => pts.map(([px, py], i) => `${i ? "L" : "M"} ${px.toFixed(1)} ${py.toFixed(1)}`).join(" ");
+  const histPts = history.map((h, i) => [x(i), y(h.value)]);
+  const histArea = histPts.length ? `${line(histPts)} L ${x(lastHist).toFixed(1)} ${H - padB} L ${x(0).toFixed(1)} ${H - padB} Z` : "";
+  // يبدأ خط التنبؤ من آخر يوم فعلي ليبقى متّصلاً بصرياً
+  const fcPts = forecast.length ? [[x(lastHist), y(history[lastHist]?.value || 0)], ...forecast.map((f, k) => [x(lastHist + 1 + k), y(f.value)])] : [];
+  const band = forecast.length
+    ? `${line([[x(lastHist), y(history[lastHist]?.value || 0)], ...forecast.map((f, k) => [x(lastHist + 1 + k), y(f.high)])])} ` +
+      forecast.map((f, k) => [x(lastHist + 1 + k), y(f.low)]).reverse().map(([px, py]) => `L ${px.toFixed(1)} ${py.toFixed(1)}`).join(" ") +
+      ` L ${x(lastHist).toFixed(1)} ${y(history[lastHist]?.value || 0).toFixed(1)} Z`
+    : "";
+
+  const histRef = useRef(null), fcRef = useRef(null), crossRef = useRef(null), dotRef = useRef(null);
+  const [hoverI, setHoverI] = useState(null);
+  const gradId = useRef("nkfc" + Math.random().toString(36).slice(2, 8)).current;
+
+  useMotion((m) => {
+    [histRef.current, fcRef.current].forEach((p, k) => {
+      if (!p) return;
+      if (!m.enabled) { p.style.strokeDasharray = k ? "6 5" : "none"; return; }
+      const len = p.getTotalLength() || 1;
+      gsap.fromTo(p, { strokeDasharray: len, strokeDashoffset: len }, {
+        strokeDashoffset: 0, duration: m.d(k ? 0.6 : 1.0), delay: m.d(k ? 0.9 : 0), ease: EASE, overwrite: "auto",
+        onComplete: () => { p.style.strokeDasharray = k ? "6 5" : "none"; p.style.strokeDashoffset = "0"; },
+      });
+    });
+    gsap.from(".nk-fc-fade", { opacity: 0, duration: m.d(0.6), delay: m.d(0.8), ease: EASE });
+  }, { scope: boxRef, dependencies: [all.map(a => a.value).join(","), W] });
+
+  const onMove = (e) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const relX = ((e.clientX - rect.left) / rect.width) * W;
+    const i = Math.max(0, Math.min(n - 1, Math.round(((relX - padL) / (W - padL - padR)) * (n - 1))));
+    if (i === hoverI) return;
+    setHoverI(i);
+    const p = all[i];
+    const lines = [
+      <div key="d" style={{ fontWeight: 700 }}>{dayName(p.date)} {shortDate(p.date)}{p.fc ? " — توقع" : ""}</div>,
+      <div key="v">{p.fc ? "متوقع: " : "الإيراد: "}{fmt(Math.round(p.value * 10) / 10)}{cur ? " " + cur : ""}</div>,
+    ];
+    if (p.fc) lines.push(<div key="r" style={{ opacity: .8 }}>النطاق: {fmt(Math.round(p.low))} – {fmt(Math.round(p.high))}</div>);
+    showAtPoint(rect.left + (x(i) / W) * rect.width, rect.top + (y(p.value) / H) * rect.height, lines);
+  };
+  const onLeave = () => { setHoverI(null); hide(); };
+
+  const ticks = [0, 0.25, 0.5, 0.75, 1];
+  const labelEvery = Math.max(1, Math.ceil(n / Math.max(4, Math.floor(W / 70))));
+  const hp = hoverI != null ? all[hoverI] : null;
+
+  return (
+    <div ref={boxRef} style={{ position: "relative", width: "100%" }}>
+      <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{ display: "block", width: "100%", height: H, cursor: "crosshair", direction: "ltr" }}
+        role="img" aria-label={`الإيراد اليومي لآخر ${history.length} يوماً${forecast.length ? ` مع توقع ${forecast.length} أيام قادمة` : ""}`}
+        onMouseMove={onMove} onMouseLeave={onLeave}>
+        <defs>
+          <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor={color} stopOpacity=".32" />
+            <stop offset="1" stopColor={color} stopOpacity="0" />
+          </linearGradient>
+        </defs>
+        {ticks.map((t, k) => {
+          const yy = padT + t * (H - padT - padB);
+          return (
+            <g key={k}>
+              <line x1={padL} x2={W - padR} y1={yy} y2={yy} stroke={C.bc} strokeWidth="1" strokeDasharray={t === 1 ? "none" : "2 4"} />
+              <text x={W - padR + 6} y={yy + 4} fontSize="11" fill={C.mt}>{fmt(Math.round(niceMax * (1 - t)))}</text>
+            </g>
+          );
+        })}
+        {forecast.length > 0 && (
+          <g className="nk-fc-fade">
+            <rect x={x(lastHist)} y={padT} width={W - padR - x(lastHist)} height={H - padT - padB} fill={fcColor} opacity=".06" rx="6" />
+            <line x1={x(lastHist)} x2={x(lastHist)} y1={padT} y2={H - padB} stroke={fcColor} strokeWidth="1.2" strokeDasharray="4 3" />
+            <text x={x(lastHist) + 6} y={padT + 12} fontSize="11" fontWeight="700" fill={C.gdd}>توقع</text>
+            <path d={band} fill={fcColor} opacity=".18" />
+          </g>
+        )}
+        <path d={histArea} fill={`url(#${gradId})`} />
+        <path ref={histRef} d={line(histPts)} fill="none" stroke={color} strokeWidth="2.6" strokeLinejoin="round" strokeLinecap="round" />
+        {fcPts.length > 0 && <path ref={fcRef} d={line(fcPts)} fill="none" stroke={fcColor} strokeWidth="2.4" strokeDasharray="6 5" strokeLinecap="round" />}
+        {all.map((p, i) => (i % labelEvery === 0 || i === lastHist) && (
+          <text key={i} x={x(i)} y={H - 8} fontSize="11" textAnchor="middle" fill={i === lastHist ? C.ink : C.mt} fontWeight={i === lastHist ? 700 : 400}>
+            {i === lastHist ? "اليوم" : shortDate(p.date)}
+          </text>
+        ))}
+        {hp && (
+          <g ref={crossRef} pointerEvents="none">
+            <line x1={x(hoverI)} x2={x(hoverI)} y1={padT} y2={H - padB} stroke={C.mt} strokeWidth="1" strokeDasharray="3 3" />
+            <circle ref={dotRef} cx={x(hoverI)} cy={y(hp.value)} r="5.5" fill={hp.fc ? fcColor : color} stroke={C.cd} strokeWidth="2.5" />
+          </g>
+        )}
+      </svg>
       <ChartTip tip={tip} />
     </div>
   );
