@@ -272,7 +272,7 @@ export default function Assets({ ctx }) {
                 <Field label={"تكلفة الإصلاح (" + cur + ")"}><Inp type="number" value={act.cost} onChange={e => setAct({ ...act, cost: e.target.value })} placeholder="0" /></Field>
                 {parseFloat(act.cost) > 0 && <Field label="طريقة الدفع"><Sel value={act.pay} onChange={e => setAct({ ...act, pay: e.target.value })}>{["نقداً", "تحويل", "بطاقة"].map(p => <option key={p}>{p}</option>)}</Sel></Field>}
               </div>
-              {parseFloat(act.cost) > 0 && <div style={{ fontSize: 10.5, color: C.mt, marginTop: -6, marginBottom: 10 }}>💡 ستُسجَّل هذه التكلفة تلقائياً كمصروف «صيانة» ليظهر أثرها في تقارير الخزينة.</div>}
+              {parseFloat(act.cost) > 0 && <div style={{ fontSize: 12, color: C.mt, marginTop: -6, marginBottom: 10 }}>💡 ستُسجَّل هذه التكلفة تلقائياً كمصروف «صيانة» ليظهر أثرها في تقارير الخزينة.</div>}
             </>
           ) : (
             <Field label={actionAsset.type === "maintenance" ? "وصف العطل" : "ملاحظة"}><Inp value={act.note} onChange={e => setAct({ ...act, note: e.target.value })} placeholder={actionAsset.type === "maintenance" ? "مثال: لا يستجيب زر X" : "سبب التلف/الفقد/الاستبعاد"} /></Field>
@@ -328,7 +328,7 @@ export default function Assets({ ctx }) {
               </div>
             </Field>
           </div>
-          {!editing && parseFloat(f.cost) > 0 && <div style={{ fontSize: 10.5, color: C.mt, marginTop: -4, marginBottom: 10 }}>💡 ستُسجَّل تكلفة الشراء الإجمالية ({fmt((parseFloat(f.cost) || 0) * Math.max(1, parseInt(f.qty) || 1))} {cur}) تلقائياً كمصروف «شراء موارد».</div>}
+          {!editing && parseFloat(f.cost) > 0 && <div style={{ fontSize: 12, color: C.mt, marginTop: -4, marginBottom: 10 }}>💡 ستُسجَّل تكلفة الشراء الإجمالية ({fmt((parseFloat(f.cost) || 0) * Math.max(1, parseInt(f.qty) || 1))} {cur}) تلقائياً كمصروف «شراء موارد».</div>}
           <div style={{ display: "flex", gap: 8, marginTop: 4 }}><Btn gold onClick={save} style={{ flex: 1, justifyContent: "center" }}>✓ {editing ? "حفظ التعديلات" : "إضافة"}</Btn><Btn onClick={() => { setModal(false); setEditing(null); }}>إلغاء</Btn></div>
         </Modal>
       )}

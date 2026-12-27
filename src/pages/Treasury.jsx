@@ -196,7 +196,7 @@ export default function Treasury({ ctx }) {
             <Inp type="date" value={closeDate} onChange={e => setCloseDate(e.target.value)} style={{ flex: 1 }} />
             {closeDate !== today && <Badge tone="gold">ليس اليوم الحالي</Badge>}
           </div>
-          {closeDate !== today && <div style={{ fontSize: 10.5, color: C.gdd, marginTop: -8, marginBottom: 10, lineHeight: 1.7 }}>💡 إن أغلقت النادي بعد منتصف الليل، اختر هنا تاريخ يوم العمل الفعلي (وليس التاريخ الذي تغيّر إليه التقويم) — النظام اقترح لك تلقائياً اليوم السابق لأن الوقت الحالي قبل الساعة 6 صباحاً.</div>}
+          {closeDate !== today && <div style={{ fontSize: 12, color: C.gdd, marginTop: -8, marginBottom: 10, lineHeight: 1.7 }}>💡 إن أغلقت النادي بعد منتصف الليل، اختر هنا تاريخ يوم العمل الفعلي (وليس التاريخ الذي تغيّر إليه التقويم) — النظام اقترح لك تلقائياً اليوم السابق لأن الوقت الحالي قبل الساعة 6 صباحاً.</div>}
           {todayClosing ? (
             <div>
               <div style={{ background: todayClosing.status === "match" ? "#e8f8ee" : todayClosing.status === "shortage" ? "#fdeaea" : C.bluebg, borderRadius: 12, padding: "1rem", textAlign: "center", marginBottom: 10 }}>
@@ -215,7 +215,7 @@ export default function Treasury({ ctx }) {
                 {["cash", "card", "transfer"].map(m => (
                   <div key={m} style={rowStyle}>
                     <span>{mLabel[m]}</span>
-                    <span style={{ fontWeight: 700 }}>{fmt(expected.net[m])} {cur} <span style={{ color: C.mt, fontWeight: 400, fontSize: 10.5 }}>(إيراد {fmt(expected.rev[m])}{(expected.expOut[m] + expected.supPay[m] + (m === "cash" ? expected.purchOut.cash : 0)) ? ` − مدفوعات ${fmt(expected.expOut[m] + expected.supPay[m] + (m === "cash" ? expected.purchOut.cash : 0))}` : ""})</span></span>
+                    <span style={{ fontWeight: 700 }}>{fmt(expected.net[m])} {cur} <span style={{ color: C.mt, fontWeight: 400, fontSize: 12 }}>(إيراد {fmt(expected.rev[m])}{(expected.expOut[m] + expected.supPay[m] + (m === "cash" ? expected.purchOut.cash : 0)) ? ` − مدفوعات ${fmt(expected.expOut[m] + expected.supPay[m] + (m === "cash" ? expected.purchOut.cash : 0))}` : ""})</span></span>
                   </div>
                 ))}
                 <div style={{ ...rowStyle, borderTop: `0.5px solid ${C.bc}`, marginTop: 5, paddingTop: 7, fontWeight: 800, fontSize: 13 }}><span>الإجمالي المتوقع</span><span style={{ color: C.grn2 }}>{fmt(expected.netTotal)} {cur}</span></div>

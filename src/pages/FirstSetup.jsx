@@ -59,7 +59,7 @@ export default function FirstSetup({ settings = {}, onCreate }) {
 
         <button onClick={create} disabled={busy} style={{ width: "100%", padding: ".8rem", borderRadius: 12, background: "linear-gradient(135deg,#c9a84c,#b8923c)", color: "#fff", border: "none", fontSize: 14.5, fontWeight: 700, cursor: busy ? "default" : "pointer", fontFamily: "inherit", opacity: busy ? .7 : 1 }}>{busy ? "⏳ جارٍ الإنشاء..." : "✓ إنشاء الحساب والدخول"}</button>
 
-        <div style={{ fontSize: 10.5, color: C.mt, marginTop: 16, textAlign: "center", lineHeight: 1.7 }}>
+        <div style={{ fontSize: 12, color: C.mt, marginTop: 16, textAlign: "center", lineHeight: 1.7 }}>
           سيحصل هذا الحساب على كامل صلاحيات الإدارة.<br />
           يمكنك إضافة بائعين وموظفين لاحقاً من قسم المستخدمين.
         </div>

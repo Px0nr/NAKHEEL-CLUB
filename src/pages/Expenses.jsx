@@ -193,7 +193,7 @@ export default function Expenses({ ctx }) {
             </Sel>
           </Field>
         </div>
-        <div style={{ fontSize: 10.5, color: C.mt, marginTop: -6, marginBottom: 10, lineHeight: 1.7 }}>💡 اربط مصاريف التشغيل المباشرة (بن، أكواب، حليب لقسم الكافيه مثلاً) بقسمها — سيُحتسب هذا تلقائياً في تقرير «صافي ربح الأقسام» لمعرفة الربح الحقيقي لكل قسم شاملاً تكاليف تشغيله. وربط المصروف بمورد يتيح متابعة إجمالي التعامل معه خارج فواتير التوريد الرسمية.</div>
+        <div style={{ fontSize: 12, color: C.mt, marginTop: -6, marginBottom: 10, lineHeight: 1.7 }}>💡 اربط مصاريف التشغيل المباشرة (بن، أكواب، حليب لقسم الكافيه مثلاً) بقسمها — سيُحتسب هذا تلقائياً في تقرير «صافي ربح الأقسام» لمعرفة الربح الحقيقي لكل قسم شاملاً تكاليف تشغيله. وربط المصروف بمورد يتيح متابعة إجمالي التعامل معه خارج فواتير التوريد الرسمية.</div>
         <label style={{ display: "flex", alignItems: "center", gap: 7, fontSize: 12, marginBottom: 10, cursor: "pointer" }}>
           <input type="checkbox" checked={f.recurring} onChange={e => setF({ ...f, recurring: e.target.checked })} />
           🔁 مصروف متكرِّر شهرياً (كالإيجار) — يُذكّرك النظام إن لم يُسجَّل في شهر لاحق

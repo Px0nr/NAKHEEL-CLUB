@@ -262,12 +262,12 @@ export default function Tournaments({ ctx }) {
                           {ready ? (
                             <div style={{ display: "flex", alignItems: "center", gap: 5 }}>
                               <input type="number" placeholder="-" value={side === "p1" ? (sc.s1 ?? "") : (sc.s2 ?? "")} onChange={e => setScoreInputs(s => ({ ...s, [key]: { ...sc, [side === "p1" ? "s1" : "s2"]: e.target.value } }))} style={{ width: 34, fontSize: 11, textAlign: "center", border: `0.5px solid ${C.bc}`, borderRadius: 5, padding: "2px" }} />
-                              <button onClick={() => decideWinner(ri, mi, pid)} style={{ fontSize: 10.5, fontWeight: 700, background: C.grl, color: "#fff", border: "none", borderRadius: 6, padding: "3px 7px", cursor: "pointer" }}>فوز</button>
+                              <button onClick={() => decideWinner(ri, mi, pid)} style={{ fontSize: 12, fontWeight: 700, background: C.grl, color: "#fff", border: "none", borderRadius: 6, padding: "3px 7px", cursor: "pointer" }}>فوز</button>
                             </div>
-                          ) : m.status !== "pending" && m.winner === pid ? <span style={{ fontSize: 10.5, color: "#1a8c3e" }}>{m.status === "bye" ? "تأهّل تلقائياً" : "فائز"}</span> : null}
+                          ) : m.status !== "pending" && m.winner === pid ? <span style={{ fontSize: 12, color: "#1a8c3e" }}>{m.status === "bye" ? "تأهّل تلقائياً" : "فائز"}</span> : null}
                         </div>
                       ))}
-                      {(!m.p1 || !m.p2) && m.status === "pending" && <div style={{ fontSize: 10.5, color: C.mt, textAlign: "center", marginTop: 4 }}>بانتظار نتيجة الدور السابق...</div>}
+                      {(!m.p1 || !m.p2) && m.status === "pending" && <div style={{ fontSize: 12, color: C.mt, textAlign: "center", marginTop: 4 }}>بانتظار نتيجة الدور السابق...</div>}
                     </div>
                   );
                 })}

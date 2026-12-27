@@ -13,8 +13,8 @@ import { loadCart, saveCart } from "../utils/posCart.js";
 import { buildSplit, PAY_METHODS } from "../utils/payments.js";
 import { couponActive } from "../utils/coupons.js";
 
-const qbtn = { width: 22, height: 22, borderRadius: 6, border: `0.5px solid ${C.bc}`, background: C.crm, cursor: "pointer", fontSize: 13, fontFamily: "inherit" };
-const posUnitBtn = (primary) => ({ flex: 1, padding: ".28rem .3rem", borderRadius: 6, fontSize: 10.5, fontWeight: 600, cursor: "pointer", fontFamily: "inherit", border: `1px solid ${primary ? C.gold : C.bc}`, background: primary ? C.gold + "18" : C.crm, color: primary ? C.gdd : C.k2, whiteSpace: "nowrap" });
+const qbtn = { width: 30, height: 30, borderRadius: 8, border: `0.5px solid ${C.bc}`, background: C.crm, cursor: "pointer", fontSize: 13, fontFamily: "inherit" };
+const posUnitBtn = (primary) => ({ flex: 1, padding: ".4rem .3rem", borderRadius: 7, fontSize: 12, fontWeight: 600, cursor: "pointer", fontFamily: "inherit", border: `1px solid ${primary ? C.gold : C.bc}`, background: primary ? C.gold + "18" : C.crm, color: primary ? C.gdd : C.k2, whiteSpace: "nowrap" });
 const Row = ({ label, val, color }) => <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12.5, color: color || C.k2, marginBottom: ".4rem" }}><span>{label}</span><span>{val}</span></div>;
 
 /* ============================ POS ============================ */
@@ -362,6 +362,12 @@ export default function POS({ ctx, can, go }) {
 
   const CAT_ICON = { games: "🎮", cafe: "☕" };
   const mode = ctx.settings?.posMode || "grid";
+  // على التابلت والهاتف تنزل السلة تحت شبكة المنتجات — شريط سفلي ثابت يُبقي
+  // الإجمالي وزر الدفع ظاهرَين دائماً ويقفز للسلة بلمسة بدل التمرير الطويل
+  const isTab = !!ctx.scr?.isTab;
+  const cartBoxRef = useRef(null);
+  const itemCount = items.reduce((s, i) => s + i.qty, 0);
+  const jumpToCart = () => cartBoxRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   return (
     <>
       <PageTop title="نقطة البيع السريع" />
@@ -436,14 +442,14 @@ export default function POS({ ctx, can, go }) {
                 const dSell = promo && p.sell ? Math.round(p.sell * (1 - promo.pct / 100) * 100) / 100 : null;
                 return (
                 <div key={p.id} className="nk-card-hover" style={{ background: C.cd, border: `0.5px solid ${promo ? "#1a8c3e55" : C.bc}`, borderRadius: 11, padding: ".8rem .75rem", textAlign: "center", position: "relative" }}>
-                  {promo && p.sell ? <span style={{ position: "absolute", top: 6, left: 6, background: "#1a8c3e", color: "#fff", fontSize: 9.5, fontWeight: 700, borderRadius: 6, padding: "1px 6px" }}>-{promo.pct}%</span> : null}
+                  {promo && p.sell ? <span style={{ position: "absolute", top: 6, left: 6, background: "#1a8c3e", color: "#fff", fontSize: 11.5, fontWeight: 700, borderRadius: 6, padding: "1px 6px" }}>-{promo.pct}%</span> : null}
                   <div onClick={() => add(p, "piece")} style={{ cursor: "pointer" }}>
                     <div style={{ width: 46, height: 46, borderRadius: 12, margin: "0 auto .5rem", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 22, background: p.cat === "games" ? C.grl + "22" : C.gold + "22", overflow: "hidden" }}>{p.img ? <img src={p.img} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : CAT_ICON[p.cat]}</div>
                     <div style={{ fontSize: 12, fontWeight: 600, marginBottom: 2 }}>{p.name}</div>
                     {dSell !== null
-                      ? <div style={{ fontSize: 13, fontWeight: 700 }}><span style={{ color: C.mt, textDecoration: "line-through", fontSize: 10.5, marginLeft: 4 }}>{p.sell}</span><span style={{ color: "#1a8c3e" }}>{dSell} {cur}</span></div>
+                      ? <div style={{ fontSize: 13, fontWeight: 700 }}><span style={{ color: C.mt, textDecoration: "line-through", fontSize: 12, marginLeft: 4 }}>{p.sell}</span><span style={{ color: "#1a8c3e" }}>{dSell} {cur}</span></div>
                       : <div style={{ fontSize: 13, fontWeight: 700, color: C.grn2 }}>{p.sell ? `${p.sell} ${cur}` : "غير مُسعّر"}</div>}
-                    <div style={{ fontSize: 10, color: C.mt, marginTop: 2 }}>{p.stock !== null ? `مخزون: ${p.stock} قطعة` : "خدمة"}</div>
+                    <div style={{ fontSize: 11.5, color: C.mt, marginTop: 2 }}>{p.stock !== null ? `مخزون: ${p.stock} قطعة` : "خدمة"}</div>
                   </div>
                   {p.packSize > 1 && p.sell ? (
                     <div style={{ display: "flex", gap: 4, marginTop: 6 }}>
@@ -461,7 +467,7 @@ export default function POS({ ctx, can, go }) {
               {shown.map(p => (
                 <div key={p.id} style={{ display: "flex", alignItems: "center", gap: 10, background: C.cd, border: `0.5px solid ${C.bc}`, borderRadius: 10, padding: ".55rem .8rem" }}>
                   <div onClick={() => add(p, "piece")} style={{ width: 36, height: 36, borderRadius: 9, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 18, background: p.cat === "games" ? C.grl + "22" : C.gold + "22", flexShrink: 0, overflow: "hidden", cursor: "pointer" }}>{p.img ? <img src={p.img} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : CAT_ICON[p.cat]}</div>
-                  <div onClick={() => add(p, "piece")} style={{ flex: 1, cursor: "pointer" }}><div style={{ fontSize: 12.5, fontWeight: 600 }}>{p.name}</div><div style={{ fontSize: 10.5, color: C.mt }}>{CATS[p.cat]} · {p.stock !== null ? `مخزون ${p.stock} قطعة` : "خدمة"}</div></div>
+                  <div onClick={() => add(p, "piece")} style={{ flex: 1, cursor: "pointer" }}><div style={{ fontSize: 12.5, fontWeight: 600 }}>{p.name}</div><div style={{ fontSize: 12, color: C.mt }}>{CATS[p.cat]} · {p.stock !== null ? `مخزون ${p.stock} قطعة` : "خدمة"}</div></div>
                   <div style={{ fontSize: 14, fontWeight: 700, color: C.grn2 }}>{p.sell ? `${p.sell} ${cur}` : "—"}</div>
                   {p.packSize > 1 && p.sell ? <button onClick={() => add(p, "pack")} style={posUnitBtn(true)}>{p.unit}</button> : null}
                   <button onClick={() => add(p, "piece")} style={posUnitBtn(false)}>قطعة</button>
@@ -481,7 +487,8 @@ export default function POS({ ctx, can, go }) {
           )}
         </div>
 
-        <Card style={{ position: "sticky", top: "1rem" }}>
+        <div ref={cartBoxRef} style={{ scrollMarginTop: isTab ? 70 : 16, position: isTab ? "static" : "sticky", top: "1rem" }}>
+        <Card>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: ".9rem" }}>
             <div style={{ fontSize: 14, fontWeight: 700 }}>🛍 سلة المبيعات</div>
             {items.length > 0 && <button onClick={() => { setParkLabel(deferCustomer?.name || pointsCustomer?.name || ""); setParkPrompt(true); }} title="تعليق الفاتورة لاستئنافها لاحقاً" style={{ background: "none", border: `1px solid ${C.bc}`, borderRadius: 7, cursor: "pointer", fontSize: 11, fontWeight: 600, padding: ".25rem .6rem", color: C.k2, fontFamily: "inherit" }}>⏸ تعليق</button>}
@@ -513,7 +520,7 @@ export default function POS({ ctx, can, go }) {
           <div ref={cartRef}>
           {items.map(it => (
             <div key={it.key} className="nk-cart-row" data-key={it.key} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: ".5rem 0", borderBottom: "0.5px solid rgba(201,168,76,.12)" }}>
-              <div style={{ flex: 1, minWidth: 0 }}><div style={{ fontSize: 12.5, fontWeight: 600, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{it.name} {it.sellUnit === "pack" && <Badge tone="gold" style={{ fontSize: 9 }}>{it.unitLabel}</Badge>} {it.promoPct ? <Badge tone="g" style={{ fontSize: 9 }}>-{it.promoPct}%</Badge> : null}</div><div style={{ fontSize: 11, color: C.mt }}>{it.unitPrice} × {it.qty} {it.sellUnit === "pack" ? `(${it.perPieces} قطعة)` : ""}</div></div>
+              <div style={{ flex: 1, minWidth: 0 }}><div style={{ fontSize: 12.5, fontWeight: 600, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{it.name} {it.sellUnit === "pack" && <Badge tone="gold" style={{ fontSize: 11 }}>{it.unitLabel}</Badge>} {it.promoPct ? <Badge tone="g" style={{ fontSize: 11 }}>-{it.promoPct}%</Badge> : null}</div><div style={{ fontSize: 11, color: C.mt }}>{it.unitPrice} × {it.qty} {it.sellUnit === "pack" ? `(${it.perPieces} قطعة)` : ""}</div></div>
               <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
                 <span style={{ fontSize: 12, fontWeight: 600, color: C.grn2, minWidth: 50, textAlign: "left" }}>{fmt(it.unitPrice * it.qty)}</span>
                 <button onClick={() => chg(it.key, -1)} aria-label="إنقاص الكمية" style={qbtn}>−</button>
@@ -591,7 +598,7 @@ export default function POS({ ctx, can, go }) {
                   <div style={{ fontSize: 11, fontWeight: 700, color: C.gdd, marginBottom: 6 }}>البيع الآجل يُسجّل على حساب زبون</div>
                   {deferCustomer ? (
                     <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", background: C.cd, borderRadius: 8, padding: ".5rem .7rem" }}>
-                      <div><div style={{ fontSize: 12.5, fontWeight: 600 }}>{deferCustomer.name}</div><div style={{ fontSize: 10.5, color: C.mt }}>📱 {deferCustomer.phone}</div></div>
+                      <div><div style={{ fontSize: 12.5, fontWeight: 600 }}>{deferCustomer.name}</div><div style={{ fontSize: 12, color: C.mt }}>📱 {deferCustomer.phone}</div></div>
                       <button onClick={() => setDeferCustomer(null)} style={{ background: "none", border: "none", cursor: "pointer", color: C.mt, fontSize: 14 }}>تغيير</button>
                     </div>
                   ) : (
@@ -605,7 +612,7 @@ export default function POS({ ctx, can, go }) {
                   )}
                   {deferCustomer && (
                     <div style={{ marginTop: 8 }}>
-                      <div style={{ fontSize: 10.5, color: C.mt, fontWeight: 600, marginBottom: 3 }}>تاريخ استحقاق السداد</div>
+                      <div style={{ fontSize: 12, color: C.mt, fontWeight: 600, marginBottom: 3 }}>تاريخ استحقاق السداد</div>
                       <Inp type="date" value={dueDate} onChange={e => setDueDate(e.target.value)} style={{ background: C.cd }} />
                     </div>
                   )}
@@ -616,7 +623,7 @@ export default function POS({ ctx, can, go }) {
                   <div style={{ fontSize: 11, fontWeight: 700, color: C.purp, marginBottom: 6 }}>يُخصم المبلغ تلقائياً من راتب الموظف — تُحتسب هذه العملية ضمن مبيعات وأرباح النادي فوراً</div>
                   {deferEmployee ? (
                     <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", background: C.cd, borderRadius: 8, padding: ".5rem .7rem" }}>
-                      <div><div style={{ fontSize: 12.5, fontWeight: 600 }}>{deferEmployee.name}</div><div style={{ fontSize: 10.5, color: C.mt }}>راتب {fmt(deferEmployee.salary)} {cur}</div></div>
+                      <div><div style={{ fontSize: 12.5, fontWeight: 600 }}>{deferEmployee.name}</div><div style={{ fontSize: 12, color: C.mt }}>راتب {fmt(deferEmployee.salary)} {cur}</div></div>
                       <button onClick={() => setDeferEmployee(null)} style={{ background: "none", border: "none", cursor: "pointer", color: C.mt, fontSize: 14 }}>تغيير</button>
                     </div>
                   ) : (
@@ -633,7 +640,7 @@ export default function POS({ ctx, can, go }) {
                   <div style={{ fontSize: 11, fontWeight: 700, color: C.gdd, marginBottom: 6 }}>🎁 اختر زبوناً لكسب نقاط الولاء (اختياري)</div>
                   {pointsCustomer ? (
                     <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", background: C.cd, borderRadius: 8, padding: ".5rem .7rem" }}>
-                      <div><div style={{ fontSize: 12.5, fontWeight: 600 }}>{pointsCustomer.name}</div><div style={{ fontSize: 10.5, color: C.mt }}>🎁 {pointsCustomer.points || 0} نقطة</div></div>
+                      <div><div style={{ fontSize: 12.5, fontWeight: 600 }}>{pointsCustomer.name}</div><div style={{ fontSize: 12, color: C.mt }}>🎁 {pointsCustomer.points || 0} نقطة</div></div>
                       <button onClick={() => { setPointsCustomer(null); setRedeemPoints(false); }} style={{ background: "none", border: "none", cursor: "pointer", color: C.mt, fontSize: 14 }}>إزالة</button>
                     </div>
                   ) : (
@@ -652,12 +659,27 @@ export default function POS({ ctx, can, go }) {
               )}
               <button onClick={checkout} disabled={cashInsufficient} title="اختصار: Ctrl+Enter" style={{ width: "100%", marginTop: ".9rem", padding: ".65rem", fontSize: 14, fontWeight: 700, borderRadius: 10, cursor: cashInsufficient ? "not-allowed" : "pointer", border: "none", background: cashInsufficient ? C.mt : "linear-gradient(135deg," + C.gold + "," + C.gdd + ")", color: "#fff", fontFamily: "inherit", opacity: cashInsufficient ? .6 : 1, display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
                 ✓ إتمام البيع
-                <span style={{ fontSize: 10, fontWeight: 600, opacity: .75, background: "rgba(255,255,255,.2)", borderRadius: 5, padding: "1px 6px" }}>Ctrl+Enter</span>
+                <span style={{ fontSize: 11.5, fontWeight: 600, opacity: .75, background: "rgba(255,255,255,.2)", borderRadius: 5, padding: "1px 6px" }}>Ctrl+Enter</span>
               </button>
             </div>
           )}
         </Card>
+        </div>
       </div>
+      {isTab && items.length > 0 && (
+        <>
+          <div style={{ height: 76 }} />
+          <div className="nk-print-hide" style={{ position: "fixed", insetInline: 0, bottom: 0, zIndex: 80, padding: ".6rem .8rem calc(.6rem + env(safe-area-inset-bottom))", background: C.grn, boxShadow: "0 -6px 20px rgba(0,0,0,.18)", display: "flex", alignItems: "center", gap: 12 }}>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div style={{ fontSize: 12, color: C.gld, opacity: .9 }}>{itemCount} صنف في السلة</div>
+              <div style={{ fontSize: 22, fontWeight: 900, color: "#fff", lineHeight: 1.15 }}><AnimatedNumber value={total} /> <span style={{ fontSize: 13, color: C.gld, fontWeight: 600 }}>{cur}</span></div>
+            </div>
+            <button onClick={jumpToCart} style={{ minHeight: 48, padding: "0 1.3rem", borderRadius: 12, border: "none", background: `linear-gradient(135deg,${C.gold},${C.gdd})`, color: "#fff", fontSize: 15, fontWeight: 800, cursor: "pointer", fontFamily: "inherit" }}>
+              السلة والدفع ←
+            </button>
+          </div>
+        </>
+      )}
       {custModal && <NewCustomerModal ctx={ctx} onClose={() => setCustModal(false)} onCreated={(c) => { setDeferCustomer(c); setCustModal(false); }} />}
     </>
   );

@@ -134,9 +134,9 @@ export default function Login({ users, onLogin, settings = {}, setUsers }) {
           </div>
         )}
 
-        <div style={{ fontSize: 10.5, color: C.mt, marginTop: 18, textAlign: "center", lineHeight: 1.7 }}>
+        <div style={{ fontSize: 12, color: C.mt, marginTop: 18, textAlign: "center", lineHeight: 1.7 }}>
           نظام إدارة متكامل — {new Date().getFullYear()}<br />
-          <span style={{ fontSize: 10 }}>أدخل رمز الدخول الخاص بك — يديره المدير من قسم المستخدمين</span>
+          <span style={{ fontSize: 11.5 }}>أدخل رمز الدخول الخاص بك — يديره المدير من قسم المستخدمين</span>
         </div>
       </div>
     </div>

@@ -198,8 +198,8 @@ export default function Inventory({ ctx }) {
                   <span style={{ fontWeight: 700, color: st.tone === "r" ? C.red : st.tone === "a" ? C.gdd : C.grn2 }}>{p.stock} {p.unit}</span>,
                   p.min || "—",
                   <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                    <div style={{ flex: 1, height: 6, borderRadius: 3, background: "#eee", overflow: "hidden" }}><div style={{ width: st.pct + "%", height: "100%", background: st.tone === "r" ? "#e34948" : st.tone === "a" ? C.gold : C.grl }} /></div>
-                    <span style={{ fontSize: 10, color: C.mt, minWidth: 28 }}>{st.pct}%</span>
+                    <div style={{ flex: 1, height: 6, borderRadius: 3, background: C.crm, overflow: "hidden" }}><div style={{ width: st.pct + "%", height: "100%", background: st.tone === "r" ? "#e34948" : st.tone === "a" ? C.gold : C.grl }} /></div>
+                    <span style={{ fontSize: 11.5, color: C.mt, minWidth: 28 }}>{st.pct}%</span>
                   </div>,
                   <Badge tone={st.tone}>{st.label}</Badge>,
                   <div style={{ display: "flex", gap: 4 }}><Btn sm onClick={() => { setAdjust(p); setAdjustFrom(p.stock); setDirectQty(String(p.stock)); }}>تعديل</Btn><Btn sm danger onClick={() => setWasteItem(p)}>🗑 إتلاف</Btn></div>,
@@ -245,10 +245,10 @@ export default function Inventory({ ctx }) {
             const history = auditLog.filter(a => a.type === "تعديل مخزون يدوي" && a.detail.startsWith(adjust.name + ":")).slice(0, 5);
             return history.length > 0 && (
               <div style={{ marginBottom: "1rem" }}>
-                <div style={{ fontSize: 10.5, fontWeight: 700, color: C.mt, marginBottom: 5 }}>آخر تعديلات هذا الصنف</div>
+                <div style={{ fontSize: 12, fontWeight: 700, color: C.mt, marginBottom: 5 }}>آخر تعديلات هذا الصنف</div>
                 <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
                   {history.map(a => (
-                    <div key={a.id} style={{ fontSize: 10.5, color: C.mt, background: C.crm, borderRadius: 6, padding: ".3rem .6rem", display: "flex", justifyContent: "space-between", gap: 6 }}>
+                    <div key={a.id} style={{ fontSize: 12, color: C.mt, background: C.crm, borderRadius: 6, padding: ".3rem .6rem", display: "flex", justifyContent: "space-between", gap: 6 }}>
                       <span>{a.detail.split(": ")[1]}</span><span>{arDate(a.date)} · {a.by}</span>
                     </div>
                   ))}

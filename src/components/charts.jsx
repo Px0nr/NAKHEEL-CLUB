@@ -101,7 +101,7 @@ export function MiniBars({ data, prevData, max, color, labels, cur, profitData }
 
   return (
     <div ref={boxRef} style={{ position: "relative" }}>
-      <div style={{ position: "absolute", top: 0, right: 2, fontSize: 9.5, color: C.mt }}>{fmt(max)}</div>
+      <div style={{ position: "absolute", top: 0, right: 2, fontSize: 11.5, color: C.mt }}>{fmt(max)}</div>
       <svg viewBox="0 0 300 120" style={{ width: "100%", height: 120 }} role="img" aria-label={`رسم بياني: ${data.map((d, i) => `${labels?.[i] ?? i + 1}: ${fmt(d)}`).join("، ")}${profitData ? ` — الربح الصافي: ${profitData.map((p, i) => `${labels?.[i] ?? i + 1}: ${fmt(p)}`).join("، ")}` : ""}`}>
         {data.map((d, i) => {
           const h = heights[i];

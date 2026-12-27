@@ -173,7 +173,7 @@ export default function Salaries({ ctx }) {
                 <span style={{ color: C.mt }}>المتبقي من الراتب</span>
                 <span style={{ fontWeight: 700, color: remain < 0 ? C.red : C.grn2 }}>{fmt(remain)} / {fmt(base)} {cur}</span>
               </div>
-              <div style={{ height: 9, borderRadius: 5, background: "#eee", overflow: "hidden", marginBottom: 10 }}>
+              <div style={{ height: 9, borderRadius: 5, background: C.crm, overflow: "hidden", marginBottom: 10 }}>
                 <div style={{ width: pct + "%", height: "100%", background: pct < 25 ? "#e34948" : pct < 60 ? C.gold : "#1a8c3e", transition: "width .3s" }} />
               </div>
 
@@ -224,12 +224,12 @@ export default function Salaries({ ctx }) {
         return (
           <Modal title={`تفاصيل الراتب — ${emp.name}`} onClose={() => setDetail(null)} width={580}>
             <div style={{ background: C.crm, borderRadius: 10, padding: ".8rem 1rem", marginBottom: 12, display: "flex", justifyContent: "space-around", textAlign: "center", flexWrap: "wrap", gap: 8 }}>
-              <div><div style={{ fontSize: 16, fontWeight: 800, color: C.grn2 }}>{fmt(baseSalaryOf(emp))}</div><div style={{ fontSize: 10.5, color: C.mt }}>الراتب{baseSalaryOf(emp) !== emp.salary ? " (تناسبي)" : ""}</div></div>
-              <div><div style={{ fontSize: 16, fontWeight: 800, color: C.purp }}>{fmt(takenOf(detail))}</div><div style={{ fontSize: 10.5, color: C.mt }}>السلف</div></div>
-              <div><div style={{ fontSize: 16, fontWeight: 800, color: "#8a6a20" }}>{fmt(leaveDeductOf(detail))}</div><div style={{ fontSize: 10.5, color: C.mt }}>خصم العطلات</div></div>
-              <div><div style={{ fontSize: 16, fontWeight: 800, color: C.red }}>{fmt(deductionAmountOf(detail))}</div><div style={{ fontSize: 10.5, color: C.mt }}>خصومات وجزاءات</div></div>
-              <div><div style={{ fontSize: 16, fontWeight: 800, color: C.blue }}>{fmt(purchasesAmountOf(detail))}</div><div style={{ fontSize: 10.5, color: C.mt }}>مشتريات نقطة البيع</div></div>
-              <div><div style={{ fontSize: 16, fontWeight: 800, color: remainOf(emp) < 0 ? C.red : "#1a8c3e" }}>{fmt(remainOf(emp))}</div><div style={{ fontSize: 10.5, color: C.mt }}>المتبقي</div></div>
+              <div><div style={{ fontSize: 16, fontWeight: 800, color: C.grn2 }}>{fmt(baseSalaryOf(emp))}</div><div style={{ fontSize: 12, color: C.mt }}>الراتب{baseSalaryOf(emp) !== emp.salary ? " (تناسبي)" : ""}</div></div>
+              <div><div style={{ fontSize: 16, fontWeight: 800, color: C.purp }}>{fmt(takenOf(detail))}</div><div style={{ fontSize: 12, color: C.mt }}>السلف</div></div>
+              <div><div style={{ fontSize: 16, fontWeight: 800, color: "#8a6a20" }}>{fmt(leaveDeductOf(detail))}</div><div style={{ fontSize: 12, color: C.mt }}>خصم العطلات</div></div>
+              <div><div style={{ fontSize: 16, fontWeight: 800, color: C.red }}>{fmt(deductionAmountOf(detail))}</div><div style={{ fontSize: 12, color: C.mt }}>خصومات وجزاءات</div></div>
+              <div><div style={{ fontSize: 16, fontWeight: 800, color: C.blue }}>{fmt(purchasesAmountOf(detail))}</div><div style={{ fontSize: 12, color: C.mt }}>مشتريات نقطة البيع</div></div>
+              <div><div style={{ fontSize: 16, fontWeight: 800, color: remainOf(emp) < 0 ? C.red : "#1a8c3e" }}>{fmt(remainOf(emp))}</div><div style={{ fontSize: 12, color: C.mt }}>المتبقي</div></div>
             </div>
 
             <div style={{ fontSize: 12.5, fontWeight: 700, color: C.grn2, marginBottom: 6 }}>💰 السلف</div>

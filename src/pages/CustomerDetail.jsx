@@ -118,10 +118,10 @@ export default function CustomerDetail({ ctx, customer, onClose }) {
     <Modal title={`ملف الزبون — ${c.name}`} onClose={onClose} width={620}>
       {/* header stats */}
       <div style={{ display: "grid", gridTemplateColumns: settings?.loyaltyOn ? "repeat(4,1fr)" : "repeat(3,1fr)", gap: 10, marginBottom: 14 }}>
-        <div style={{ background: C.crm, borderRadius: 10, padding: ".7rem", textAlign: "center" }}><div style={{ fontSize: 17, fontWeight: 700, color: C.grn2 }}>{fmt(c.total)}</div><div style={{ fontSize: 10, color: C.mt }}>إجمالي المشتريات ({cur})</div></div>
-        <div style={{ background: C.crm, borderRadius: 10, padding: ".7rem", textAlign: "center" }}><div style={{ fontSize: 17, fontWeight: 700 }}>{c.invoices}</div><div style={{ fontSize: 10, color: C.mt }}>عدد الفواتير</div></div>
-        <div style={{ background: (c.debt || 0) > 0 ? C.redbg : "#e1f4e8", borderRadius: 10, padding: ".7rem", textAlign: "center" }}><div style={{ fontSize: 17, fontWeight: 700, color: (c.debt || 0) > 0 ? C.red : "#1a5c2e" }}>{fmt(c.debt || 0)}</div><div style={{ fontSize: 10, color: C.mt }}>الرصيد الآجل ({cur})</div></div>
-        {settings?.loyaltyOn && <div style={{ background: "#fff7eb", borderRadius: 10, padding: ".7rem", textAlign: "center" }}><div style={{ fontSize: 17, fontWeight: 700, color: C.gdd }}>🎁 {c.points || 0}</div><div style={{ fontSize: 10, color: C.mt }}>نقاط الولاء</div></div>}
+        <div style={{ background: C.crm, borderRadius: 10, padding: ".7rem", textAlign: "center" }}><div style={{ fontSize: 17, fontWeight: 700, color: C.grn2 }}>{fmt(c.total)}</div><div style={{ fontSize: 11.5, color: C.mt }}>إجمالي المشتريات ({cur})</div></div>
+        <div style={{ background: C.crm, borderRadius: 10, padding: ".7rem", textAlign: "center" }}><div style={{ fontSize: 17, fontWeight: 700 }}>{c.invoices}</div><div style={{ fontSize: 11.5, color: C.mt }}>عدد الفواتير</div></div>
+        <div style={{ background: (c.debt || 0) > 0 ? C.redbg : "#e1f4e8", borderRadius: 10, padding: ".7rem", textAlign: "center" }}><div style={{ fontSize: 17, fontWeight: 700, color: (c.debt || 0) > 0 ? C.red : "#1a5c2e" }}>{fmt(c.debt || 0)}</div><div style={{ fontSize: 11.5, color: C.mt }}>الرصيد الآجل ({cur})</div></div>
+        {settings?.loyaltyOn && <div style={{ background: "#fff7eb", borderRadius: 10, padding: ".7rem", textAlign: "center" }}><div style={{ fontSize: 17, fontWeight: 700, color: C.gdd }}>🎁 {c.points || 0}</div><div style={{ fontSize: 11.5, color: C.mt }}>نقاط الولاء</div></div>}
       </div>
 
       <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, color: C.mt, marginBottom: 12 }}>

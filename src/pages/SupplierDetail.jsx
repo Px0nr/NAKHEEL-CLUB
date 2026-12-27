@@ -95,9 +95,9 @@ export default function SupplierDetail({ ctx, supplier, onClose }) {
   return (
     <Modal title={`ملف المورد — ${s.name}`} onClose={onClose} width={620}>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 10, marginBottom: 14 }}>
-        <div style={{ background: C.crm, borderRadius: 10, padding: ".7rem", textAlign: "center" }}><div style={{ fontSize: 17, fontWeight: 700, color: C.grn2 }}>{fmt(s.total)}</div><div style={{ fontSize: 10, color: C.mt }}>إجمالي الطلبات ({cur})</div></div>
-        <div style={{ background: C.crm, borderRadius: 10, padding: ".7rem", textAlign: "center" }}><div style={{ fontSize: 17, fontWeight: 700 }}>{supPurchases.length}</div><div style={{ fontSize: 10, color: C.mt }}>عدد الطلبات</div></div>
-        <div style={{ background: (s.due || 0) > 0 ? C.redbg : "#e1f4e8", borderRadius: 10, padding: ".7rem", textAlign: "center" }}><div style={{ fontSize: 17, fontWeight: 700, color: (s.due || 0) > 0 ? C.red : "#1a5c2e" }}>{fmt(s.due || 0)}</div><div style={{ fontSize: 10, color: C.mt }}>المستحقات ({cur})</div></div>
+        <div style={{ background: C.crm, borderRadius: 10, padding: ".7rem", textAlign: "center" }}><div style={{ fontSize: 17, fontWeight: 700, color: C.grn2 }}>{fmt(s.total)}</div><div style={{ fontSize: 11.5, color: C.mt }}>إجمالي الطلبات ({cur})</div></div>
+        <div style={{ background: C.crm, borderRadius: 10, padding: ".7rem", textAlign: "center" }}><div style={{ fontSize: 17, fontWeight: 700 }}>{supPurchases.length}</div><div style={{ fontSize: 11.5, color: C.mt }}>عدد الطلبات</div></div>
+        <div style={{ background: (s.due || 0) > 0 ? C.redbg : "#e1f4e8", borderRadius: 10, padding: ".7rem", textAlign: "center" }}><div style={{ fontSize: 17, fontWeight: 700, color: (s.due || 0) > 0 ? C.red : "#1a5c2e" }}>{fmt(s.due || 0)}</div><div style={{ fontSize: 11.5, color: C.mt }}>المستحقات ({cur})</div></div>
       </div>
 
       <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, color: C.mt, marginBottom: 12 }}>

@@ -118,7 +118,7 @@ export default function Settings({ ctx }) {
                 <input ref={fileRef} type="file" accept="image/*" onChange={onLogo} style={{ display: "none" }} />
                 <Btn gold onClick={() => fileRef.current?.click()} style={{ width: "100%", justifyContent: "center", marginBottom: 7 }}>📤 رفع صورة الشعار</Btn>
                 {settings.logo && <Btn onClick={() => { set("logo", null); showToast("تم استرجاع الشعار الافتراضي"); }} style={{ width: "100%", justifyContent: "center" }}>استرجاع الافتراضي</Btn>}
-                <div style={{ fontSize: 10.5, color: C.mt, marginTop: 6 }}>PNG أو JPG — أقل من 800KB — يُفضّل مربّع</div>
+                <div style={{ fontSize: 12, color: C.mt, marginTop: 6 }}>PNG أو JPG — أقل من 800KB — يُفضّل مربّع</div>
               </div>
             </div>
           </Card>
@@ -143,7 +143,7 @@ export default function Settings({ ctx }) {
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginTop: 10, padding: "0 .3rem" }}>
               <div>
                 <div style={{ fontSize: 12.5, fontWeight: 600 }}>🔔 تنبيه صوتي عند انتهاء وقت الحجز</div>
-                <div style={{ fontSize: 10.5, color: C.mt, marginTop: 1 }}>يتكرّر كل نصف دقيقة حتى تُنهى الطاولة — لتنبيه الموظف حتى لو ابتعد عن الشاشة</div>
+                <div style={{ fontSize: 12, color: C.mt, marginTop: 1 }}>يتكرّر كل نصف دقيقة حتى تُنهى الطاولة — لتنبيه الموظف حتى لو ابتعد عن الشاشة</div>
               </div>
               <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                 {settings.soundAlerts !== false && <Btn sm onClick={playTimeUpAlarm}>🔊 تجربة</Btn>}
@@ -165,7 +165,7 @@ export default function Settings({ ctx }) {
                     <div style={{ width: 20, height: 34, borderRadius: 8, background: th.accent }} />
                   </div>
                   <div style={{ fontSize: 12, fontWeight: 700, textAlign: "center", color: settings.theme === key ? th.accentD : C.k2 }}>{th.name}</div>
-                  {settings.theme === key && <div style={{ textAlign: "center", fontSize: 10, color: th.accent, marginTop: 3, fontWeight: 600, animation: settings.animations ? "nkPop .3s ease" : "none" }}>● مُفعّل</div>}
+                  {settings.theme === key && <div style={{ textAlign: "center", fontSize: 11.5, color: th.accent, marginTop: 3, fontWeight: 600, animation: settings.animations ? "nkPop .3s ease" : "none" }}>● مُفعّل</div>}
                 </div>
               ))}
             </div>
@@ -180,7 +180,7 @@ export default function Settings({ ctx }) {
               </label>
               <div style={{ flex: 1, minWidth: 160 }}>
                 <div style={{ fontSize: 12.5, fontWeight: 600, marginBottom: 2 }}>{settings.customBg ? "لون مخصّص مُفعّل" : "لون خلفية الثيم الافتراضي"}</div>
-                <div style={{ fontSize: 10.5, color: C.mt }}>اضغط المربّع لاختيار أي لون — يطبَّق فوراً على كل الصفحات</div>
+                <div style={{ fontSize: 12, color: C.mt }}>اضغط المربّع لاختيار أي لون — يطبَّق فوراً على كل الصفحات</div>
               </div>
               {settings.customBg && <Btn sm onClick={() => { set("customBg", null); showToast("أُعيدت خلفية الثيم الافتراضية"); }}>↺ إعادة تعيين</Btn>}
             </div>
@@ -207,7 +207,7 @@ export default function Settings({ ctx }) {
                 </div>
                 <div style={{ fontSize: 13, fontWeight: 700 }}>{m.name}</div>
                 <div style={{ fontSize: 11, color: C.mt, marginTop: 2 }}>{m.desc}</div>
-                {settings.posMode === m.id && <div style={{ fontSize: 10, color: C.grl, marginTop: 5, fontWeight: 700 }}>● الوضع الحالي</div>}
+                {settings.posMode === m.id && <div style={{ fontSize: 11.5, color: C.grl, marginTop: 5, fontWeight: 700 }}>● الوضع الحالي</div>}
               </div>
             ))}
           </div>
@@ -230,7 +230,7 @@ export default function Settings({ ctx }) {
               );
             })}
           </div>
-          <div style={{ fontSize: 10.5, color: C.mt, marginTop: 10, lineHeight: 1.7 }}>💡 مثال: فعّل «مياه» ليحصل الموظفون على مياه الشرب مجاناً كميزة عمل — تبقى تكلفتها مُحتسبة في التقارير المالية للشفافية، لكن دون خصم من راتب أحد.</div>
+          <div style={{ fontSize: 12, color: C.mt, marginTop: 10, lineHeight: 1.7 }}>💡 مثال: فعّل «مياه» ليحصل الموظفون على مياه الشرب مجاناً كميزة عمل — تبقى تكلفتها مُحتسبة في التقارير المالية للشفافية، لكن دون خصم من راتب أحد.</div>
         </Card>
       )}
       {/* ===== PRINTERS ===== */}
@@ -254,7 +254,7 @@ export default function Settings({ ctx }) {
                 <div style={{ fontSize: 13, fontWeight: 700 }}>{p.name}</div>
                 <div style={{ fontSize: 11, color: C.mt, marginTop: 3 }}>{p.desc}</div>
                 <Badge tone="gold" style={{ marginTop: 8 }}>عرض: {p.width}</Badge>
-                {settings.printer === p.id && <div style={{ fontSize: 10, color: C.grl, marginTop: 6, fontWeight: 700 }}>● الطابعة الحالية</div>}
+                {settings.printer === p.id && <div style={{ fontSize: 11.5, color: C.grl, marginTop: 6, fontWeight: 700 }}>● الطابعة الحالية</div>}
               </div>
             ))}
           </div>
@@ -271,7 +271,7 @@ export default function Settings({ ctx }) {
             <Field label="عدد نسخ الطباعة الافتراضي لكل فاتورة/وصل">
               <Inp type="number" min="1" max="5" value={settings.printCopies || 1} onChange={e => set("printCopies", Math.max(1, Math.min(5, parseInt(e.target.value) || 1)))} style={{ maxWidth: 100 }} />
             </Field>
-            <div style={{ fontSize: 10.5, color: C.mt, marginTop: -6 }}>يمكن تغيير العدد لطباعة واحدة بعينها من نافذة المعاينة نفسها عند الطباعة.</div>
+            <div style={{ fontSize: 12, color: C.mt, marginTop: -6 }}>يمكن تغيير العدد لطباعة واحدة بعينها من نافذة المعاينة نفسها عند الطباعة.</div>
           </div>
           {/* طباعة صفحة اختبار — لضبط محاذاة الطابعة الحرارية قبل استخدامها في
               بيع حقيقي، بدل الاضطرار لتجربة أول فاتورة فعلية كاختبار */}
@@ -297,7 +297,7 @@ export default function Settings({ ctx }) {
                 <script>window.onload=function(){window.print();}</script></body></html>`);
                 w.document.close();
               }}>🧪 طباعة صفحة اختبار</Btn>
-              <div style={{ fontSize: 10.5, color: C.mt, marginTop: 6 }}>يطبع إطاراً بعرض الورق الكامل — إن قُصّت حوافه فراجع إعدادات حجم الورق في تعريف الطابعة.</div>
+              <div style={{ fontSize: 12, color: C.mt, marginTop: 6 }}>يطبع إطاراً بعرض الورق الكامل — إن قُصّت حوافه فراجع إعدادات حجم الورق في تعريف الطابعة.</div>
             </div>
           )}
         </Card>
@@ -359,7 +359,7 @@ export default function Settings({ ctx }) {
             {/* معاينة حية — كانت هذه المتحكمات كلها بلا أي شكل مرئي لأثرها، فيجب
                 عمل بيع تجريبي وطباعته فعلياً لرؤية النتيجة */}
             <div style={{ marginTop: 12, borderTop: `0.5px solid ${C.bc}`, paddingTop: 12 }}>
-              <div style={{ fontSize: 10.5, color: C.mt, marginBottom: 6, fontWeight: 600 }}>معاينة حية</div>
+              <div style={{ fontSize: 12, color: C.mt, marginBottom: 6, fontWeight: 600 }}>معاينة حية</div>
               <div style={{ background: "#fff", border: `1px solid ${C.bc}`, borderRadius: 8, padding: (settings.receipt80Padding || 6) + "px", fontSize: (settings.receipt80FontSize || 9) + "px", fontFamily: "monospace", color: "#1a1a18", maxWidth: 220, margin: "0 auto", boxShadow: "0 2px 8px rgba(0,0,0,.08)" }}>
                 <div style={{ textAlign: "center", fontWeight: 700 }}>{settings.clubName || "نادي النخيل"}</div>
                 <div style={{ borderTop: "1px dashed #999", margin: "4px 0" }} />
@@ -418,7 +418,7 @@ export default function Settings({ ctx }) {
 
             {/* معاينة حية */}
             <div style={{ marginTop: 12, borderTop: `0.5px solid ${C.bc}`, paddingTop: 12 }}>
-              <div style={{ fontSize: 10.5, color: C.mt, marginBottom: 6, fontWeight: 600 }}>معاينة حية</div>
+              <div style={{ fontSize: 12, color: C.mt, marginBottom: 6, fontWeight: 600 }}>معاينة حية</div>
               <div style={{ background: "#fff", border: `1px solid ${C.bc}`, borderRadius: 8, padding: (settings.normalPadding || 12) + "px", fontSize: (settings.normalFontSize || 11.5) + "px", fontFamily: "inherit", color: "#1a1a18", boxShadow: "0 2px 8px rgba(0,0,0,.08)" }}>
                 <div style={{ textAlign: "center", fontWeight: 700, marginBottom: 6 }}>{settings.clubName || "نادي النخيل"}</div>
                 <div style={{ display: "flex", justifyContent: "space-between", borderBottom: "1px solid #ddd", paddingBottom: 4, marginBottom: 4, fontWeight: 700 }}><span>الصنف</span><span>الإجمالي</span></div>
@@ -460,7 +460,7 @@ export default function Settings({ ctx }) {
             <Field label="رسالة ترحيبية"><Inp value={settings.welcomeMsg} onChange={e => set("welcomeMsg", e.target.value)} /></Field>
             <Field label="تذييل الفاتورة"><textarea value={settings.invoiceFooter} onChange={e => set("invoiceFooter", e.target.value)} style={{ ...inputStyle, height: 52, resize: "none" }} /></Field>
             <div style={{ marginTop: 6, background: C.crm, borderRadius: 10, padding: ".7rem .9rem" }}>
-              <div style={{ fontSize: 10.5, color: C.mt, marginBottom: 4 }}>معاينة رسالة الترحيب:</div>
+              <div style={{ fontSize: 12, color: C.mt, marginBottom: 4 }}>معاينة رسالة الترحيب:</div>
               <div style={{ fontSize: 13, fontWeight: 700, color: C.grn2 }}>{settings.welcomeTitle}</div>
               <div style={{ fontSize: 11.5, color: C.k2 }}>{settings.welcomeMsg}</div>
             </div>

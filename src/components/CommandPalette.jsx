@@ -56,7 +56,7 @@ export default function CommandPalette({ open, onClose, products, customers, inv
           <input ref={inputRef} value={q} onChange={(e) => { setQ(e.target.value); setActive(0); }} onKeyDown={onKeyDown}
             placeholder="ابحث عن زبون، منتج، فاتورة، أو صفحة..."
             style={{ flex: 1, border: "none", outline: "none", fontSize: T.font.lg, fontFamily: "inherit", background: "transparent", color: C.ink }} />
-          <kbd style={{ fontSize: 10, color: C.mt, background: C.crm, border: `1px solid ${C.bc}`, borderRadius: 6, padding: "2px 6px" }}>Esc</kbd>
+          <kbd style={{ fontSize: 11.5, color: C.mt, background: C.crm, border: `1px solid ${C.bc}`, borderRadius: 6, padding: "2px 6px" }}>Esc</kbd>
         </div>
         <div style={{ maxHeight: "55vh", overflowY: "auto", padding: 6 }}>
           {results.length === 0 && <div style={{ textAlign: "center", color: C.mt, fontSize: 13, padding: "2rem 0" }}>لا نتائج مطابقة</div>}
@@ -69,7 +69,7 @@ export default function CommandPalette({ open, onClose, products, customers, inv
                 <div style={{ fontSize: T.font.sm, fontWeight: 600, color: C.ink, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{r.label}</div>
                 {r.sub && <div style={{ fontSize: T.font.xs, color: C.mt, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{r.sub}</div>}
               </div>
-              {r.kind === "page" && <span style={{ fontSize: 10, color: C.mt }}>صفحة</span>}
+              {r.kind === "page" && <span style={{ fontSize: 11.5, color: C.mt }}>صفحة</span>}
             </div>
           ))}
         </div>

@@ -121,6 +121,18 @@ const APP_CSS = (gold, touch, anim) => `
         }
         .nk-tbl-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
         .nk-tbl-wrap table { min-width: 560px; }
+        /* الهاتف: الجداول المشتركة تُعرض كبطاقات — صف = بطاقة، وعنوان كل عمود بجانب قيمته */
+        @media (max-width: 640px) {
+          .nk-tbl-cards table { min-width: 0 !important; table-layout: auto !important; }
+          .nk-tbl-cards thead { display: none; }
+          .nk-tbl-cards tbody, .nk-tbl-cards tr { display: block; }
+          .nk-tbl-cards tr { border: 1px solid var(--nk-border); border-radius: 12px; margin-bottom: 8px; padding: 4px 12px; background: var(--nk-surface); }
+          .nk-tbl-cards td { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: auto !important; padding: 7px 0 !important; white-space: normal !important; text-align: left; border-bottom: 0.5px solid var(--nk-border) !important; }
+          .nk-tbl-cards td:last-child { border-bottom: none !important; }
+          .nk-tbl-cards td::before { content: attr(data-label); color: var(--nk-ink-muted); font-weight: 600; font-size: 12.5px; text-align: right; flex-shrink: 0; }
+          .nk-tbl-cards td[data-label=""]::before { content: none; }
+          .nk-tbl-cards td[data-label=""] { justify-content: flex-end; }
+        }
         /* تلميع بصري: استجابة الضغط والتركيز */
         button:active { transform: scale(.97); }
         button, a { transition: ${anim ? "transform .1s ease, background .15s, box-shadow .15s" : "none"}; }
@@ -301,20 +313,20 @@ function NakheelApp() {
   const notifications = useMemo(() => {
     const list = [];
     const cur = settings.currency || "د.ل";
-    if (overdueAlerts.length > 0) list.push({ id: "debt", icon: "🔔", tone: "r", text: `${overdueAlerts.length} فاتورة آجلة متأخرة — ${fmt(overdueAlerts.reduce((s, a) => s + a.total, 0))} ${cur}`, page: "alerts" });
+    if (overdueAlerts.length > 0) list.push({ id: "debt", icon: "bell", tone: "r", text: `${overdueAlerts.length} فاتورة آجلة متأخرة — ${fmt(overdueAlerts.reduce((s, a) => s + a.total, 0))} ${cur}`, page: "alerts" });
     const low = products.filter(p => p.stock !== null && p.min && p.stock < p.min);
-    if (low.length > 0) list.push({ id: "stock", icon: "📦", tone: "a", text: `${low.length} منتج تحت الحد الأدنى للمخزون`, page: "inventory" });
+    if (low.length > 0) list.push({ id: "stock", icon: "box", tone: "a", text: `${low.length} منتج تحت الحد الأدنى للمخزون`, page: "inventory" });
     // يُحتسب تاريخ النسخة كملف وحده: اللقطة الداخلية تعيش في نفس التخزين الذي
     // يزول مع الجهاز، فاحتسابها كان يُطفئ التنبيه دون أن يحمي شيئاً
     const lastBk = lastFileBackup;
     const bkDays = lastBk ? Math.floor((Date.now() - new Date(lastBk)) / 86400000) : null;
-    if (bkDays === null || bkDays >= (settings.backupFreq || 7)) list.push({ id: "backup", icon: "🛡", tone: "gold", text: lastBk ? `مضى ${bkDays} يوم على آخر نسخة محفوظة كملف` : "لا توجد نسخة محفوظة كملف خارج المتصفح", page: "settings" });
+    if (bkDays === null || bkDays >= (settings.backupFreq || 7)) list.push({ id: "backup", icon: "shield", tone: "gold", text: lastBk ? `مضى ${bkDays} يوم على آخر نسخة محفوظة كملف` : "لا توجد نسخة محفوظة كملف خارج المتصفح", page: "settings" });
     const todayClosing = closings.find(c => c.date === todayISO());
-    if (!todayClosing) list.push({ id: "closing", icon: "🔒", tone: "b", text: "لم يُغلق حساب اليوم في الخزينة بعد", page: "treasury" });
+    if (!todayClosing) list.push({ id: "closing", icon: "lock", tone: "b", text: "لم يُغلق حساب اليوم في الخزينة بعد", page: "treasury" });
     const maintTooLong = assets.map(normalizeAsset).filter(a => a.maintQty > 0 && lastMaintenanceStart(a) && daysBetween(lastMaintenanceStart(a), todayISO()) > 14);
-    if (maintTooLong.length > 0) list.push({ id: "maint", icon: "🔧", tone: "a", text: `${maintTooLong.length} مورد في الصيانة منذ أكثر من 14 يوماً`, page: "assets" });
+    if (maintTooLong.length > 0) list.push({ id: "maint", icon: "wrench", tone: "a", text: `${maintTooLong.length} مورد في الصيانة منذ أكثر من 14 يوماً`, page: "assets" });
     const rentalsEndingSoon = (rentals || []).filter(r => r.status !== "مُرجَع" && (new Date(r.endAt).getTime() - Date.now()) <= 3600000);
-    if (rentalsEndingSoon.length > 0) list.push({ id: "rental", icon: "⏰", tone: "a", text: `${rentalsEndingSoon.length} جهاز مؤجَّر تنتهي مدته خلال ساعة أو متأخر`, page: "rentals" });
+    if (rentalsEndingSoon.length > 0) list.push({ id: "rental", icon: "clock", tone: "a", text: `${rentalsEndingSoon.length} جهاز مؤجَّر تنتهي مدته خلال ساعة أو متأخر`, page: "rentals" });
     return list;
   }, [overdueAlerts, products, closings, assets, settings, rentals, nowTick, lastFileBackup]);
 
@@ -563,7 +575,7 @@ function NakheelApp() {
       {/* TOP BAR (tablet) */}
       {isTab && (
         <div className="nk-print-hide" style={{ position: "sticky", top: 0, zIndex: 90, display: "flex", alignItems: "center", gap: 10, background: C.grn, padding: ".6rem .9rem", boxShadow: "0 2px 10px rgba(0,0,0,.18)" }}>
-          <button onClick={() => setNavOpen(true)} aria-label="القائمة" style={{ background: C.gold + "22", border: `1px solid ${C.gold}66`, color: C.gld, borderRadius: 9, fontSize: 19, padding: ".2rem .65rem", cursor: "pointer", fontFamily: "inherit" }}>☰</button>
+          <button onClick={() => setNavOpen(true)} aria-label="القائمة" style={{ background: C.gold + "22", border: `1px solid ${C.gold}66`, color: C.gld, borderRadius: 9, fontSize: 19, padding: ".2rem .65rem", cursor: "pointer", fontFamily: "inherit", display: "flex", alignItems: "center", justifyContent: "center", minWidth: 44, minHeight: 40 }}><HubIcon id="menu" size={20} /></button>
           {settings.logo ? <img src={settings.logo} alt="" style={{ width: 30, height: 30, borderRadius: 8, objectFit: "cover" }} /> : <Crest size={30} />}
           <div style={{ flex: 1, fontSize: 14, fontWeight: 900, color: C.gld }}>{settings.clubName}</div>
           {overdueAlerts.length > 0 && (
@@ -589,31 +601,31 @@ function NakheelApp() {
           {settings.logo
             ? <img src={settings.logo} alt="logo" style={{ width: 46, height: 46, borderRadius: 10, objectFit: "cover", flexShrink: 0 }} />
             : <Crest size={46} />}
-          <div style={{ flex: 1, minWidth: 0 }}><div style={{ fontSize: 14, fontWeight: 900, color: C.gld }}>{settings.clubName}</div><div style={{ fontSize: 9, color: C.gld + "8c", marginTop: 1 }}>{settings.clubSub}</div></div>
+          <div style={{ flex: 1, minWidth: 0 }}><div style={{ fontSize: 14, fontWeight: 900, color: C.gld }}>{settings.clubName}</div><div style={{ fontSize: 11, color: C.gld + "8c", marginTop: 1 }}>{settings.clubSub}</div></div>
           <button onClick={() => goPage("settings")} title={
             DB.mode === "supabase" ? "سحابية — Supabase (متزامنة بين الأجهزة)"
               : DB.mode === "local" ? "محلية — محفوظة على هذا الجهاز فقط"
               : "مؤقتة — في الذاكرة فقط، ستُفقد عند التحديث"
-          } style={{ position: "relative", background: "rgba(255,255,255,.1)", border: "none", borderRadius: 9, width: 32, height: 32, cursor: "pointer", fontSize: 14, color: DB.mode === "supabase" ? "#4ee08a" : DB.mode === "local" ? C.gld : "#ff7a70", flexShrink: 0 }}>
-            {DB.mode === "supabase" ? "☁️" : DB.mode === "local" ? "💾" : "⚠️"}
+          } style={{ position: "relative", background: "rgba(255,255,255,.1)", border: "none", borderRadius: 10, width: 38, height: 38, cursor: "pointer", fontSize: 14, color: DB.mode === "supabase" ? "#4ee08a" : DB.mode === "local" ? C.gld : "#ff7a70", flexShrink: 0 }}>
+            <HubIcon id={DB.mode === "supabase" ? "cloud" : DB.mode === "local" ? "disk" : "warn"} size={18} />
           </button>
-          <button onClick={() => setCmdOpen(true)} title="بحث شامل (Ctrl+K)" style={{ position: "relative", background: "rgba(255,255,255,.1)", border: "none", borderRadius: 9, width: 32, height: 32, cursor: "pointer", fontSize: 14, color: C.gld, flexShrink: 0 }}>
-            🔎
+          <button onClick={() => setCmdOpen(true)} title="بحث شامل (Ctrl+K)" style={{ position: "relative", background: "rgba(255,255,255,.1)", border: "none", borderRadius: 10, width: 38, height: 38, cursor: "pointer", fontSize: 14, color: C.gld, flexShrink: 0 }}>
+            <HubIcon id="search" size={18} />
           </button>
-          <button onClick={() => setNotifOpen(o => !o)} title="التنبيهات" style={{ position: "relative", background: "rgba(255,255,255,.1)", border: "none", borderRadius: 9, width: 32, height: 32, cursor: "pointer", fontSize: 15, color: C.gld, flexShrink: 0 }}>
-            🔔
+          <button onClick={() => setNotifOpen(o => !o)} title="التنبيهات" style={{ position: "relative", background: "rgba(255,255,255,.1)", border: "none", borderRadius: 10, width: 38, height: 38, cursor: "pointer", fontSize: 15, color: C.gld, flexShrink: 0 }}>
+            <HubIcon id="bell" size={18} />
             {notifications.length > 0 && <span style={{ position: "absolute", top: -4, left: -4, background: "#e34948", color: "#fff", fontSize: 9.5, fontWeight: 700, minWidth: 16, height: 16, borderRadius: 8, display: "flex", alignItems: "center", justifyContent: "center", padding: "0 3px" }}>{notifications.length}</span>}
           </button>
           {notifOpen && (
             <>
               <div onClick={() => setNotifOpen(false)} style={{ position: "fixed", inset: 0, zIndex: 149 }} />
-              <div className="nk-modal-in" style={{ position: "absolute", top: "100%", left: 0, marginTop: 6, width: 280, maxHeight: 360, overflowY: "auto", background: "#fff", borderRadius: 12, boxShadow: "0 14px 40px rgba(0,0,0,.35)", zIndex: 150, padding: 8 }}>
+              <div className="nk-modal-in" style={{ position: "absolute", top: "100%", left: 0, marginTop: 6, width: 280, maxHeight: 360, overflowY: "auto", background: C.cd, border: `0.5px solid ${C.bc}`, borderRadius: 12, boxShadow: "0 14px 40px rgba(0,0,0,.35)", zIndex: 150, padding: 8 }}>
                 <div style={{ fontSize: 12, fontWeight: 700, color: C.ink, padding: "4px 6px 8px", borderBottom: `0.5px solid ${C.bc}`, marginBottom: 6 }}>🔔 التنبيهات ({notifications.length})</div>
                 {notifications.length === 0 ? (
                   <div style={{ textAlign: "center", color: C.mt, fontSize: 12, padding: "1.2rem 0" }}>لا تنبيهات حالياً ✓</div>
                 ) : notifications.map(n => (
                   <div key={n.id} onClick={() => { goPage(n.page); setNotifOpen(false); }} style={{ display: "flex", alignItems: "flex-start", gap: 8, padding: "8px 6px", borderRadius: 8, cursor: "pointer", fontSize: 12, color: C.ink }} className="nk-nav-item">
-                    <span style={{ fontSize: 15 }}>{n.icon}</span><span style={{ flex: 1, lineHeight: 1.5 }}>{n.text}</span>
+                    <span style={{ display: "flex", color: C.gdd, flexShrink: 0 }}><HubIcon id={n.icon} size={17} /></span><span style={{ flex: 1, lineHeight: 1.5 }}>{n.text}</span>
                   </div>
                 ))}
               </div>
@@ -644,7 +656,7 @@ function NakheelApp() {
                     <span style={{ background: "#e34948", color: "#fff", fontSize: 10, fontWeight: 700, minWidth: 17, height: 17, borderRadius: 9, display: "flex", alignItems: "center", justifyContent: "center", padding: "0 4px", animation: settings.animations ? "nkGlow 2s infinite" : "none" }}>{hubBadgeCount}</span>
                   )}
                   {tabs.length > 1 && (
-                    <span style={{ fontSize: 10, color: "rgba(255,255,255,.4)", transform: isActiveHub ? "rotate(90deg)" : "none", transition: "transform .18s" }}>◂</span>
+                    <span style={{ fontSize: 11.5, color: "rgba(255,255,255,.4)", transform: isActiveHub ? "rotate(90deg)" : "none", transition: "transform .18s" }}>◂</span>
                   )}
                 </div>
                 {/* تبويبات المركز النشط — تُعرض فقط عندما يكون هذا المركز مفتوحاً، ولا تُعرض إن كان تبويباً وحيداً (لا فائدة من تكرار الاسم) */}
@@ -670,8 +682,8 @@ function NakheelApp() {
         <div style={{ padding: ".85rem .95rem", borderTop: "1px solid rgba(201,168,76,.2)" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 7 }}>
             <div style={{ width: 29, height: 29, borderRadius: "50%", background: C.gold, color: C.grn, fontSize: 11, fontWeight: 700, display: "flex", alignItems: "center", justifyContent: "center" }}>{user.name.slice(0, 2)}</div>
-            <div style={{ flex: 1 }}><div style={{ fontSize: 12, color: "rgba(255,255,255,.82)", fontWeight: 500 }}>{user.name}</div><div style={{ fontSize: 10, color: "rgba(255,255,255,.38)" }}>{user.role}{user.shift !== "—" ? " — " + user.shift : ""}</div></div>
-            <button onClick={() => { setUser(null); setPage("dashboard"); setNavOpen(false); }} title="تسجيل الخروج" style={{ background: "none", border: "none", color: "rgba(255,255,255,.5)", cursor: "pointer", fontSize: 16 }}>⎋</button>
+            <div style={{ flex: 1 }}><div style={{ fontSize: 12, color: "rgba(255,255,255,.82)", fontWeight: 500 }}>{user.name}</div><div style={{ fontSize: 11.5, color: "rgba(255,255,255,.38)" }}>{user.role}{user.shift !== "—" ? " — " + user.shift : ""}</div></div>
+            <button onClick={() => { setUser(null); setPage("dashboard"); setNavOpen(false); }} title="تسجيل الخروج" style={{ background: "none", border: "none", color: "rgba(255,255,255,.5)", cursor: "pointer", fontSize: 16 }}><HubIcon id="logout" size={18} /></button>
           </div>
         </div>
       </div>
