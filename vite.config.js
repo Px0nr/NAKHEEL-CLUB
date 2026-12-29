@@ -30,6 +30,8 @@ export default defineConfig({
         // تخزين ملفات التطبيق الثابتة فقط للعمل دون إنترنت — لا صلة لهذا بطلبات Supabase
         // (نطاق مختلف تماماً، فلا يعترضها الـService Worker إطلاقاً)
         globPatterns: ["**/*.{js,css,html,woff,woff2,png,svg,ico}"],
+        // عناوين ربط المساعد (Claude و ChatGPT) يجيبها الخادم دائماً، لا صفحة النظام المخزّنة
+        navigateFallbackDenylist: [/^\/api\//, /^\/mcp/, /^\/oauth\//, /^\/\.well-known\//],
       },
     }),
   ],

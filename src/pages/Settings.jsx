@@ -3,6 +3,7 @@ import { C, THEMES, fmt } from "../constants/theme.js";
 import { PageTop, Btn, Card, CardHead, Crest, Field, Inp, inputStyle, Badge } from "../components/ui.jsx";
 import InvoiceDesigner from "./InvoiceDesigner.jsx";
 import BackupManager from "./BackupManager.jsx";
+import AssistantConnections from "../components/AssistantConnections.jsx";
 import { todayISO } from "../utils/format.js";
 import { playTimeUpAlarm } from "../utils/sound.js";
 import { DB } from "../db/db.js";
@@ -16,7 +17,7 @@ const TAB_KEYWORDS = {
   printing: ["خط", "حشو", "padding", "باركود", "تذييل", "طباعة"],
   invoice: ["فاتورة", "تصميم", "شكل"],
   content: ["اسم النادي", "عنوان", "هاتف", "ترحيب", "عملة", "currency"],
-  security: ["جلسة", "خمول", "أمان", "خروج تلقائي"],
+  security: ["جلسة", "خمول", "أمان", "خروج تلقائي", "claude", "chatgpt", "مساعد", "ربط", "ذكاء اصطناعي"],
   loyalty: ["ولاء", "نقاط", "خصم"],
   database: ["نسخة احتياطية", "backup", "سحابة", "supabase", "مسح البيانات", "تصدير", "استيراد"],
 };
@@ -480,6 +481,7 @@ export default function Settings({ ctx }) {
           <div style={{ fontSize: 11.5, color: C.mt, background: C.crm, borderRadius: 8, padding: ".6rem .8rem", lineHeight: 1.8 }}>💡 عند التفعيل، إن لم يتفاعل المستخدم مع النظام (لمس/نقر/كتابة) خلال المدة المحددة، يُسجَّل خروجه تلقائياً وتظهر شاشة الدخول من جديد — لحماية النظام عند ترك الجهاز دون مراقبة.</div>
         </Card>
       )}
+      {tab === "security" && <AssistantConnections ctx={ctx} />}
 
       {/* ===== LOYALTY ===== */}
       {tab === "loyalty" && (

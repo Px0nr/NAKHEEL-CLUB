@@ -31,4 +31,9 @@ export default [
       "no-undef": "error",
     },
   },
+  // ربط المساعد: دوال Vercel تعمل على Node لا في المتصفح
+  {
+    files: ["api/**/*.{js,mjs}"],
+    languageOptions: { globals: { ...globals.node, ...globals.es2021 } },
+  },
 ];
