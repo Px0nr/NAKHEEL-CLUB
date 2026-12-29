@@ -9,7 +9,7 @@ export const STATE_KEY = "__mcp";
 const MAX_CALLS = 300;
 
 export function emptyState() {
-  return { grants: [], pending: [], used: [], fails: {}, calls: [] };
+  return { grants: [], pending: [], used: [], fails: {}, calls: [], daily: null };
 }
 
 export function normState(s) {
@@ -20,6 +20,7 @@ export function normState(s) {
     used: Array.isArray(o.used) ? o.used : [],
     fails: o.fails && typeof o.fails === "object" ? o.fails : {},
     calls: Array.isArray(o.calls) ? o.calls : [],
+    daily: o.daily && typeof o.daily === "object" ? o.daily : null,
   };
 }
 

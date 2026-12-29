@@ -36,7 +36,8 @@ export function authorizePage({ params, client, site, error, name = "", write = 
 <p class="muted">بعد الموافقة يرجعك إلى <span class="site">${esc(site)}</span>. وافق فقط إذا كنت أنت من طلب الربط الآن.</p>
 <p>يقدر المساعد:</p>
 <ul><li>يقرأ المبيعات والحجوزات والزبائن والديون والمخزون والمصاريف والتقارير.</li>
-<li>لا يبيع ولا يلغي فواتير ولا يحذف شيئاً ولا يغيّر كلمات السر أو الإعدادات.</li></ul>
+<li>يجهّز فقط ما فتحه المدير في إعدادات النظام (الإضافة، التعديل، الحذف)، ولا يُنفَّذ أي تغيير إلا بعد موافقتك في المحادثة.</li>
+<li>لا يبيع من نقطة البيع ولا يحذف فواتير ولا يغيّر كلمات السر أو الإعدادات.</li></ul>
 ${error ? `<div class="err">${esc(error)}</div>` : ""}
 <form method="post" action="/oauth/authorize">${hidden}
 <label for="n">اسمك في النظام (حساب مدير)</label>
@@ -44,7 +45,7 @@ ${error ? `<div class="err">${esc(error)}</div>` : ""}
 <label for="p">كلمة السر</label>
 <input id="p" name="password" type="password" autocomplete="current-password" required>
 <label class="check"><input type="checkbox" name="allow_write" value="1"${write ? " checked" : ""}>
-<span>يقدر يجهّز تغييرات (تسجيل قبض من زبون، إضافة مصروف، حجز طاولة مسبق). لا يُنفَّذ أي تغيير إلا بعد موافقتك عليه في المحادثة.</span></label>
+<span>يقدر يجهّز تغييرات (حسب ما هو مفتوح في الإعدادات ← الأمان ← ربط Claude). لا يُنفَّذ أي تغيير إلا بعد موافقتك عليه في المحادثة.</span></label>
 <div class="row"><button class="go" type="submit" name="action" value="allow">موافق، اربط</button>
 <button type="submit" name="action" value="deny" formnovalidate>رفض</button></div>
 </form></div>`);

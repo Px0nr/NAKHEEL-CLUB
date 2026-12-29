@@ -247,3 +247,117 @@ test("every read tool answers on real-shaped data, and on an empty club", async 
     }
   }
 });
+
+// ── إعدادات الربط من النظام ─────────────────────────────────────────
+const names = async (s, token) => (await rpc(s, token, "tools/list", {})).body.result.tools.map(t => t.name);
+
+test("defaults: adding is on, editing and deleting are off until the manager opens them", async () => {
+  const s = memoryStore(seed());
+  const { tok } = await connect(s);
+  const n = await names(s, tok.access_token);
+  assert.ok(n.includes("add_expense") && n.includes("add_customer"));
+  assert.ok(!n.includes("update_product_price") && !n.includes("cancel_invoice") && !n.includes("delete_customer"));
+  const blocked = await tool(s, tok.access_token, "cancel_invoice", { invoiceId: "INV-4" });
+  assert.match(blocked.error, /مقفولة/);
+  const o = await tool(s, tok.access_token, "club_overview");
+  assert.ok(o.data.assistantPermissions.kindsOff.some(k => k.includes("الحذف")));
+});
+
+test("delete opened: cancel an invoice puts stock back and takes the debt off, like the sales page", async () => {
+  const d = seed();
+  d.invoices.push({ id: "INV-5", customer: "أحمد سالم", customerId: 7, date: today, source: "منتج", pay: "آجل", total: 40, cost: 18, status: "معلقة", items: [{ pid: 6, cat: "cafe", name: "Red Bull", qty: 5, pieces: 5, lineTotal: 40 }] });
+  d.customers[0].debt = 340;
+  d.__mcp_settings = { groups: { delete: true } };
+  const s = memoryStore(d);
+  const { tok } = await connect(s);
+  assert.ok((await names(s, tok.access_token)).includes("cancel_invoice"));
+  const p = await tool(s, tok.access_token, "cancel_invoice", { invoiceId: "INV-5" });
+  assert.equal(p.data.status, "needs_confirmation");
+  assert.equal(s.rows.products.v[0].stock, 3);
+  await tool(s, tok.access_token, "confirm_change", { changeId: p.data.changeId });
+  assert.equal(s.rows.invoices.v.find(i => i.id === "INV-5").status, "ملغاة");
+  assert.equal(s.rows.products.v[0].stock, 8);
+  assert.equal(s.rows.customers.v[0].debt, 300);
+  assert.equal(s.rows.auditLog.v[0].type, "إلغاء فاتورة");
+  const again = await tool(s, tok.access_token, "cancel_invoice", { invoiceId: "INV-5" });
+  assert.match(again.error, /ملغاة من قبل/);
+  const owes = await tool(s, tok.access_token, "delete_customer", { customerId: 7 });
+  assert.match(owes.error, /عليه دين/);
+});
+
+test("edit opened: price change is logged; settings closed after the preview stop the confirm", async () => {
+  const s = memoryStore({ ...seed(), __mcp_settings: { groups: { edit: true } } });
+  const { tok } = await connect(s);
+  const p = await tool(s, tok.access_token, "update_product_price", { productId: 6, sell: 9 });
+  assert.match(p.data.summary, /8 ← 9/);
+  await tool(s, tok.access_token, "confirm_change", { changeId: p.data.changeId });
+  assert.equal(s.rows.products.v[0].sell, 9);
+  assert.equal(s.rows.auditLog.v.find(a => a.type === "تعديل سعر").detail, "Red Bull: 8 ← 9 د.ل");
+  const p2 = await tool(s, tok.access_token, "update_product_price", { productId: 6, sell: 10 });
+  s.rows.__mcp_settings.v = { groups: { edit: false } };
+  const c2 = await tool(s, tok.access_token, "confirm_change", { changeId: p2.data.changeId });
+  assert.match(c2.error, /مقفولة/);
+  assert.equal(s.rows.products.v[0].sell, 9);
+});
+
+test("areas, amount cap, daily limit and the main switch", async () => {
+  const s = memoryStore({ ...seed(), __mcp_settings: { areas: { staff: false, customers: false }, maxAmount: 50, dailyLimit: 6 } });
+  const { tok } = await connect(s);
+  const n = await names(s, tok.access_token);
+  assert.ok(!n.includes("staff_report") && !n.includes("debts_report") && !n.includes("record_customer_payment"));
+  const o = await tool(s, tok.access_token, "club_overview");
+  assert.equal(o.data.customersOwe, undefined);
+  assert.ok(o.data.assistantPermissions.areasOff.includes("الموظفون والمرتبات"));
+  const big = await tool(s, tok.access_token, "add_expense", { category: "أخرى", description: "x", amount: 75 });
+  assert.match(big.error, /الحد المسموح/);
+  const ok = await tool(s, tok.access_token, "add_expense", { category: "أخرى", description: "x", amount: 20 });
+  assert.equal(ok.data.status, "needs_confirmation");
+  let last;
+  for (let i = 0; i < 6; i++) last = await tool(s, tok.access_token, "tables_now");
+  assert.match(last.error, /حد اليوم/);
+  s.rows.__mcp_settings.v = { enabled: false };
+  assert.deepEqual(await names(s, tok.access_token), []);
+  const off = await tool(s, tok.access_token, "club_overview");
+  assert.match(off.error, /موقوف/);
+});
+
+test("every confirmed change shows in the system's activity log", async () => {
+  const s = memoryStore(seed());
+  const { tok } = await connect(s);
+  const p = await tool(s, tok.access_token, "add_customer", { name: "زبون جديد", phone: "0912345678" });
+  await tool(s, tok.access_token, "confirm_change", { changeId: p.data.changeId });
+  const c = s.rows.customers.v.find(x => x.name === "زبون جديد");
+  assert.equal(c.wa, "218912345678");
+  assert.equal(s.rows.auditLog.v[0].type, "المساعد: إضافة زبون");
+  assert.match(s.rows.auditLog.v[0].by, /صالح عبدالعزيز عبر Claude/);
+});
+
+test("other edit and delete tools follow the app's rules", async () => {
+  const d = { ...seed(), __mcp_settings: { groups: { edit: true, delete: true } } };
+  d.reservations = [{ id: "RS-1", tableId: "b1", tableName: "طاولة 1", type: "billiard", customerName: "محمد", startAt: new Date(Date.now() + 86400000).toISOString(), durationMin: 60, rate: 15, price: 15, pay: "كاش", status: "محجوز" }];
+  d.expenses.push({ id: 2, date: today, cat: "سلفة موظف", desc: "سلفة", amount: 50, empId: 1 });
+  const s = memoryStore(d);
+  const { tok } = await connect(s);
+  const run = async (name, args) => { const p = await tool(s, tok.access_token, name, args); if (p.error) return p; return tool(s, tok.access_token, "confirm_change", { changeId: p.data.changeId }); };
+  await run("update_customer", { customerId: 7, phone: "0911111111" });
+  assert.equal(s.rows.customers.v[0].phone, "0911111111");
+  await run("edit_expense", { expenseId: 1, amount: 120 });
+  assert.equal(s.rows.expenses.v.find(e => e.id === 1).amount, 120);
+  assert.match((await run("edit_expense", { expenseId: 2, amount: 10 })).error, /سلف الموظفين/);
+  await run("cancel_reservation", { reservationId: "RS-1" });
+  assert.equal(s.rows.reservations.v.length, 0);
+  assert.equal(s.rows.cancellations.v[0].reason, "إلغاء بطلب الزبون");
+  await run("delete_expense", { expenseId: 1 });
+  assert.ok(!s.rows.expenses.v.some(e => e.id === 1));
+  assert.equal(s.rows.auditLog.v[0].type, "حذف مصروف");
+});
+
+test("the settings screen's tool list matches the real tools", async () => {
+  const { TOOL_CATALOG, describeChanges } = await import("../api/_lib/permissions.js");
+  const { READ_TOOLS } = await import("../api/_lib/tools.js");
+  const { WRITE_TOOLS } = await import("../api/_lib/writes.js");
+  const real = [...READ_TOOLS, ...WRITE_TOOLS].map(t => `${t.name}|${t.title}|${t.group}|${t.area || ""}`).sort();
+  const shown = TOOL_CATALOG.map(t => `${t.name}|${t.title}|${t.group}|${t.area || ""}`).sort();
+  assert.deepEqual(shown, real);
+  assert.deepEqual(describeChanges({}, { groups: { delete: true }, maxAmount: 200 }), ["الحذف والإلغاء: مفتوح", "أكبر مبلغ: 200"]);
+});

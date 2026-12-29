@@ -434,3 +434,25 @@ export const READ_TOOLS = [
     },
   },
 ];
+
+// القسم الذي تتبعه كل أداة (قسم مقفول من الإعدادات يخفي أدواته)
+const READ_AREAS = {
+  sales_report: "sales", find_invoices: "sales", invoice_details: "sales",
+  tables_now: "bookings", bookings_report: "bookings",
+  debts_report: "customers", find_customers: "customers", customer_account: "customers",
+  stock_report: "stock", find_products: "stock",
+  expenses_report: "expenses", treasury_report: "treasury", suppliers_report: "suppliers",
+  staff_report: "staff", rentals_report: "rentals",
+};
+READ_TOOLS.forEach(t => { t.group = "read"; if (READ_AREAS[t.name]) t.area = READ_AREAS[t.name]; });
+
+/** ما يُحذف من «نظرة على النادي» حين يكون قسمه مقفولاً */
+export const OVERVIEW_PARTS = {
+  sales: ["todayFigures", "monthFigures", "last7Days"],
+  bookings: ["tables", "upcomingReservations"],
+  customers: ["customersOwe"],
+  suppliers: ["clubOwesSuppliers"],
+  stock: ["lowStockItems"],
+  rentals: ["activeRentals"],
+  treasury: ["todayTillClosed"],
+};
