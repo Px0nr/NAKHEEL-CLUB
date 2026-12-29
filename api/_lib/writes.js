@@ -4,6 +4,8 @@
 import { S, ToolError } from "./schema.js";
 import { TZ_OFFSET, todayTripoli, timeTripoli, money } from "./core.js";
 import { findConflict } from "../../src/utils/reservations.js";
+import { computeReversal } from "../../src/utils/invoiceReversal.js";
+import { toWa } from "../../src/utils/format.js";
 
 const PAY_IN = ["كاش", "بطاقة", "تحويل"];
 const EXPENSE_CATS = ["أجار", "مرتبات", "كهرباء", "صيانة", "شراء موارد", "أخرى"];
@@ -30,6 +32,7 @@ export const WRITE_TOOLS = [
   {
     name: "record_customer_payment",
     title: "تسجيل قبض من زبون",
+    group: "write", area: "customers",
     description: "Prepare recording money a customer paid toward their balance (like «استلام دفعة» on the customer's page): lowers what they owe, marks their oldest credit invoices that the amount fully covers as paid, and adds the payment to the treasury. Returns a preview to show the owner; nothing changes until confirm_change.",
     keys: ["customers", "invoices"],
     input: S.obj({
@@ -81,6 +84,7 @@ export const WRITE_TOOLS = [
   {
     name: "add_expense",
     title: "إضافة مصروف",
+    group: "write", area: "expenses",
     description: "Prepare adding an expense (rent, salaries, electricity, maintenance, buying supplies, other). Employee advances are not done here: the owner records them in the app. Returns a preview; nothing changes until confirm_change.",
     keys: ["expenses"],
     input: S.obj({
@@ -115,6 +119,7 @@ export const WRITE_TOOLS = [
   {
     name: "create_reservation",
     title: "حجز طاولة مسبق",
+    group: "write", area: "bookings",
     description: "Prepare a future reservation of a table or gaming device (like «حجز مسبق» on the bookings page). Take the table id from bookings_report or tables_now. Duration is 15, 30 or 60 minutes as in the app; the price is the table's hourly rate for that time, and the invoice is made when the customer checks in at the club. Returns a preview; nothing changes until confirm_change.",
     keys: ["tables", "bookings", "reservations", "customers"],
     input: S.obj({
@@ -162,3 +167,276 @@ export const WRITE_TOOLS = [
     },
   },
 ];
+
+const findById = (list, id, what) => {
+  const x = arr(list).find(y => String(y.id) === String(id));
+  if (!x) throw new ToolError(`${what} غير موجود. ابحث عنه أولاً بأدوات البحث.`);
+  return x;
+};
+const STATUS_NAME = { active: "نشط", limited: "محدود", inactive: "غير نشط" };
+
+// ── إضافة ────────────────────────────────────────────────────────────
+WRITE_TOOLS.push({
+  name: "add_customer",
+  title: "إضافة زبون",
+  group: "write", area: "customers",
+  description: "Prepare adding a new customer with a name and phone (like «زبون جديد»). Old debts from before the system are not added here; the manager does that in the app. Returns a preview; nothing changes until confirm_change.",
+  keys: ["customers"],
+  input: S.obj({ name: S.str("Customer's name", 80), phone: S.str("Phone number", 30) }, ["name"]),
+  prepare(ctx, a, d) {
+    const same = arr(d.customers).filter(c => String(c.name || "").trim() === a.name || (a.phone && String(c.phone || "").replace(/\D/g, "") === a.phone.replace(/\D/g, "")));
+    return {
+      summary: `زبون جديد: ${a.name}${a.phone ? ` — ${a.phone}` : ""}`,
+      details: [{ name: a.name, phone: a.phone || null }],
+      warnings: same.length ? [`فيه زبون بنفس الاسم أو الرقم: ${same.slice(0, 3).map(c => `${c.name} (${c.id})`).join("، ")}.`] : [],
+      op: { name: a.name, phone: a.phone || "" },
+    };
+  },
+  async apply(ctx, op, store) {
+    let id;
+    await store.mutate("customers", (cs) => {
+      const list = arr(cs);
+      id = Math.max(0, ...list.map(x => Number(x.id) || 0)) + 1;
+      return [...list, { id, name: op.name, phone: op.phone, wa: toWa(op.phone), invoices: 0, total: 0, debt: 0, points: 0, last: todayTripoli(new Date(ctx.now)), tier: "جديد" }];
+    });
+    return { done: true, customerId: id, name: op.name };
+  },
+});
+
+// ── تعديل ────────────────────────────────────────────────────────────
+WRITE_TOOLS.push(
+  {
+    name: "update_product_price",
+    title: "تعديل سعر أو حد صنف",
+    group: "edit", area: "stock",
+    description: "Prepare changing a product's selling price, pack price, minimum stock level or status (active / limited / inactive), like editing it on the products page. A price change is written to the system's activity log. Buying prices come from purchases and are not changed here. Returns a preview; nothing changes until confirm_change.",
+    keys: ["products"],
+    input: S.obj({
+      productId: S.id("The product's id from find_products"),
+      sell: S.num("New selling price per piece", { minimum: 0 }),
+      sellPack: S.num("New price per pack", { minimum: 0 }),
+      min: S.int("New minimum stock level", { minimum: 0 }),
+      status: S.oneOf(["active", "limited", "inactive"], "Product status"),
+    }, ["productId"]),
+    prepare(ctx, a, d) {
+      const p = findById(d.products, a.productId, "الصنف");
+      const ch = [];
+      if (a.sell !== undefined && money(a.sell) !== money(p.sell)) ch.push({ field: "سعر البيع", from: p.sell, to: money(a.sell) });
+      if (a.sellPack !== undefined && money(a.sellPack) !== money(p.sellPack)) ch.push({ field: "سعر العلبة", from: p.sellPack || 0, to: money(a.sellPack) });
+      if (a.min !== undefined && a.min !== p.min) ch.push({ field: "الحد الأدنى", from: p.min, to: a.min });
+      if (a.status !== undefined && a.status !== p.status) ch.push({ field: "الحالة", from: STATUS_NAME[p.status] || p.status, to: STATUS_NAME[a.status] });
+      if (!ch.length) throw new ToolError("ما فيش أي تغيير عن القيم الحالية.");
+      const warnings = [];
+      if (a.sell !== undefined && p.buy && money(a.sell) < money(p.buy)) warnings.push(`سعر البيع الجديد أقل من سعر الشراء (${fmt(p.buy)}).`);
+      return {
+        summary: `تعديل «${p.name}»: ${ch.map(c => `${c.field} ${c.from} ← ${c.to}`).join("، ")}`,
+        details: ch, warnings,
+        op: { productId: p.id, sell: a.sell, sellPack: a.sellPack, min: a.min, status: a.status },
+      };
+    },
+    async apply(ctx, op, store) {
+      let audit = null; let name;
+      await store.mutate("products", (ps) => {
+        const p = findById(ps, op.productId, "الصنف");
+        name = p.name;
+        if (op.sell !== undefined && money(op.sell) !== money(p.sell)) audit = `${p.name}: ${fmt(p.sell)} ← ${fmt(op.sell)} د.ل`;
+        return ps.map(x => (x === p ? {
+          ...x,
+          ...(op.sell !== undefined ? { sell: money(op.sell) } : {}),
+          ...(op.sellPack !== undefined ? { sellPack: money(op.sellPack) } : {}),
+          ...(op.min !== undefined ? { min: op.min } : {}),
+          ...(op.status !== undefined ? { status: op.status } : {}),
+        } : x));
+      });
+      if (audit) await store.mutate("auditLog", (al) => [{ id: "AU-" + ctx.now + "p", date: todayTripoli(new Date(ctx.now)), by: by(ctx), type: "تعديل سعر", detail: audit }, ...arr(al)]);
+      return { done: true, product: name };
+    },
+  },
+  {
+    name: "update_customer",
+    title: "تعديل بيانات زبون",
+    group: "edit", area: "customers",
+    description: "Prepare changing a customer's name or phone, like editing them on the customers page. Their balance and invoices stay as they are. Returns a preview; nothing changes until confirm_change.",
+    keys: ["customers"],
+    input: S.obj({ customerId: S.id("The customer's id"), name: S.str("New name", 80), phone: S.str("New phone", 30) }, ["customerId"]),
+    prepare(ctx, a, d) {
+      const c = findById(d.customers, a.customerId, "الزبون");
+      const ch = [];
+      if (a.name && a.name !== c.name) ch.push({ field: "الاسم", from: c.name, to: a.name });
+      if (a.phone !== undefined && a.phone !== c.phone) ch.push({ field: "الهاتف", from: c.phone || "—", to: a.phone });
+      if (!ch.length) throw new ToolError("ما فيش أي تغيير عن البيانات الحالية.");
+      return { summary: `تعديل بيانات ${c.name}: ${ch.map(x => `${x.field} ${x.from} ← ${x.to}`).join("، ")}`, details: ch, warnings: [], op: { customerId: c.id, name: a.name, phone: a.phone } };
+    },
+    async apply(ctx, op, store) {
+      await store.mutate("customers", (cs) => {
+        const c = findById(cs, op.customerId, "الزبون");
+        return cs.map(x => (x === c ? { ...x, ...(op.name ? { name: op.name } : {}), ...(op.phone !== undefined ? { phone: op.phone, wa: toWa(op.phone) } : {}) } : x));
+      });
+      return { done: true, customerId: op.customerId };
+    },
+  },
+  {
+    name: "edit_expense",
+    title: "تعديل مصروف",
+    group: "edit", area: "expenses",
+    description: "Prepare correcting an expense already recorded (amount, description, category, date or payment method). Take its id from expenses_report. Employee advances are not edited here. Returns a preview; nothing changes until confirm_change.",
+    keys: ["expenses"],
+    input: S.obj({
+      expenseId: S.id("The expense's id from expenses_report"),
+      amount: S.num("New amount", { minimum: 0.01 }),
+      description: S.str("New description", 200),
+      category: S.oneOf(EXPENSE_CATS, "New category"),
+      date: S.day("New date"),
+      pay: S.oneOf(EXPENSE_PAY, "New payment method"),
+    }, ["expenseId"]),
+    prepare(ctx, a, d) {
+      const e = findById(d.expenses, a.expenseId, "المصروف");
+      if (e.cat === "سلفة موظف") throw new ToolError("سلف الموظفين تُعدَّل من النظام نفسه.");
+      if (a.date && a.date > ctx.today) throw new ToolError("ما ينفعش تاريخ في المستقبل.");
+      const map = { amount: ["المبلغ", e.amount], description: ["الوصف", e.desc], category: ["الفئة", e.cat], date: ["التاريخ", e.date], pay: ["الدفع", e.pay] };
+      const ch = Object.entries(map).filter(([k, [, old]]) => a[k] !== undefined && a[k] !== old).map(([k, [f, old]]) => ({ field: f, from: old, to: a[k] }));
+      if (!ch.length) throw new ToolError("ما فيش أي تغيير عن المصروف الحالي.");
+      return { summary: `تعديل مصروف «${e.desc}»: ${ch.map(x => `${x.field} ${x.from} ← ${x.to}`).join("، ")}`, details: ch, warnings: [], op: { expenseId: e.id, amount: a.amount, desc: a.description, cat: a.category, date: a.date, pay: a.pay } };
+    },
+    async apply(ctx, op, store) {
+      await store.mutate("expenses", (ex) => {
+        const e = findById(ex, op.expenseId, "المصروف");
+        return ex.map(x => (x === e ? { ...x, ...(op.amount !== undefined ? { amount: money(op.amount) } : {}), ...(op.desc ? { desc: op.desc } : {}), ...(op.cat ? { cat: op.cat } : {}), ...(op.date ? { date: op.date } : {}), ...(op.pay ? { pay: op.pay } : {}) } : x));
+      });
+      return { done: true, expenseId: op.expenseId };
+    },
+  },
+  {
+    name: "cancel_reservation",
+    title: "إلغاء حجز مسبق",
+    group: "edit", area: "bookings",
+    description: "Prepare cancelling a future reservation at the customer's request, like «إلغاء» on the bookings page: it is removed and recorded in the cancellations log. Take its id from bookings_report. Returns a preview; nothing changes until confirm_change.",
+    keys: ["reservations"],
+    input: S.obj({ reservationId: S.str("The reservation's id from bookings_report", 40), reason: S.oneOf(["إلغاء بطلب الزبون", "عدم حضور"], "Why (default إلغاء بطلب الزبون)") }, ["reservationId"]),
+    prepare(ctx, a, d) {
+      const r = arr(d.reservations).find(x => x.id === a.reservationId && x.status === "محجوز");
+      if (!r) throw new ToolError("الحجز غير موجود أو تم من قبل.");
+      const reason = a.reason || "إلغاء بطلب الزبون";
+      return {
+        summary: `إلغاء حجز ${r.tableName} لـ${r.customerName} يوم ${todayTripoli(new Date(r.startAt))} الساعة ${timeTripoli(r.startAt)} (${reason})`,
+        details: [{ table: r.tableName, customer: r.customerName, reason }], warnings: [],
+        op: { reservationId: r.id, reason },
+      };
+    },
+    async apply(ctx, op, store) {
+      let r;
+      await store.mutate("reservations", (rs) => {
+        r = arr(rs).find(x => x.id === op.reservationId && x.status === "محجوز");
+        if (!r) throw new ToolError("الحجز ما عادش موجود (يمكن بدأ أو انلغى من النظام).");
+        return rs.filter(x => x.id !== op.reservationId);
+      });
+      await store.mutate("cancellations", (cs) => [{ id: "CN-" + ctx.now, by: by(ctx), date: todayTripoli(new Date(ctx.now)), customer: r.customerName, resType: r.type, resName: r.tableName, reason: op.reason, note: "حجز مسبق" }, ...arr(cs)]);
+      return { done: true, cancelled: op.reservationId };
+    },
+  },
+);
+
+// ── حذف وإلغاء ───────────────────────────────────────────────────────
+WRITE_TOOLS.push(
+  {
+    name: "delete_expense",
+    selfAudit: true,
+    title: "حذف مصروف",
+    group: "delete", area: "expenses",
+    description: "Prepare deleting an expense recorded by mistake (it is removed for good, like 🗑 on the expenses page). Employee advances are not deleted here. Returns a preview; nothing changes until confirm_change.",
+    keys: ["expenses"],
+    input: S.obj({ expenseId: S.id("The expense's id from expenses_report") }, ["expenseId"]),
+    prepare(ctx, a, d) {
+      const e = findById(d.expenses, a.expenseId, "المصروف");
+      if (e.cat === "سلفة موظف") throw new ToolError("سلف الموظفين تُحذف من النظام نفسه.");
+      return { summary: `حذف مصروف «${e.desc}» — ${fmt(e.amount)} د.ل بتاريخ ${e.date} نهائياً`, details: [{ category: e.cat, description: e.desc, amount: e.amount, date: e.date }], warnings: ["الحذف نهائي ولا يمكن التراجع عنه."], op: { expenseId: e.id, desc: e.desc, amount: e.amount } };
+    },
+    async apply(ctx, op, store) {
+      await store.mutate("expenses", (ex) => {
+        findById(ex, op.expenseId, "المصروف");
+        return ex.filter(x => String(x.id) !== String(op.expenseId));
+      });
+      await store.mutate("auditLog", (al) => [{ id: "AU-" + ctx.now + "x", date: todayTripoli(new Date(ctx.now)), by: by(ctx), type: "حذف مصروف", detail: `${op.desc} — ${fmt(op.amount)} د.ل` }, ...arr(al)]);
+      return { done: true, deleted: op.expenseId };
+    },
+  },
+  {
+    name: "cancel_invoice",
+    selfAudit: true,
+    title: "إلغاء فاتورة",
+    group: "delete", area: "sales",
+    description: "Prepare cancelling an invoice, exactly like «إلغاء» on the sales page: the stock it took is put back, any credit, total and loyalty points it added to the customer are taken off, and the invoice stays in the records marked ملغاة. Invoices are never deleted from here. Returns a preview; nothing changes until confirm_change.",
+    keys: ["invoices"],
+    input: S.obj({ invoiceId: S.str("The invoice number", 40) }, ["invoiceId"]),
+    prepare(ctx, a, d) {
+      const inv = arr(d.invoices).find(x => x.id === a.invoiceId);
+      if (!inv) throw new ToolError("الفاتورة غير موجودة. ابحث بـ find_invoices.");
+      if (inv.status === "ملغاة") throw new ToolError("الفاتورة ملغاة من قبل.");
+      const plan = computeReversal(inv);
+      const warnings = ["الفاتورة تبقى في السجل بحالة «ملغاة» وتخرج من الإيراد."];
+      if (plan.approximate) warnings.push("فاتورة قديمة بلا تفصيل عدد القطع، فالكمية المُعادة للمخزون قد تكون تقريبية — راجع المخزون بعدها.");
+      if (inv.pay === "آجل" && inv.status === "مدفوعة") warnings.push("هذه فاتورة آجلة سدّدها الزبون: الإلغاء لا يرجّع له فلوسه، ترجيعها يدوي.");
+      return {
+        summary: `إلغاء الفاتورة ${inv.id} — ${inv.customer} — ${fmt(inv.total)} د.ل`,
+        details: [{ invoice: inv.id, date: inv.date, customer: inv.customer, total: inv.total, stockBack: Object.keys(plan.stock).length, customerChange: plan.customer ? { debt: plan.customer.debtDelta, points: plan.customer.pointsDelta } : null }],
+        warnings,
+        op: { invoiceId: inv.id },
+      };
+    },
+    async apply(ctx, op, store) {
+      let inv;
+      await store.mutate("invoices", (ivs) => {
+        inv = arr(ivs).find(x => x.id === op.invoiceId);
+        if (!inv) throw new ToolError("الفاتورة ما عادش موجودة.");
+        if (inv.status === "ملغاة") throw new ToolError("الفاتورة انلغت من النظام في الأثناء؛ ما تم شي.");
+        return ivs.map(x => (x.id === op.invoiceId ? { ...x, status: "ملغاة" } : x));
+      });
+      // نفس عكس الأثر الذي تديره شاشة المبيعات (utils/invoiceReversal.js)
+      const plan = computeReversal(inv);
+      if (Object.keys(plan.stock).length) {
+        await store.mutate("products", (ps) => arr(ps).map(p => {
+          const pieces = plan.stock[p.id];
+          return pieces && p.stock !== null && p.stock !== undefined ? { ...p, stock: p.stock + pieces } : p;
+        }));
+      }
+      if (plan.customer) {
+        const adj = plan.customer;
+        await store.mutate("customers", (cs) => arr(cs).map(c => (String(c.id) === String(adj.id) ? {
+          ...c,
+          debt: Math.max(0, (c.debt || 0) + adj.debtDelta), total: Math.max(0, (c.total || 0) + adj.totalDelta),
+          invoices: Math.max(0, (c.invoices || 0) + adj.invoicesDelta), points: Math.max(0, (c.points || 0) + adj.pointsDelta),
+        } : c)));
+      }
+      await store.mutate("auditLog", (al) => [{ id: "AU-" + ctx.now + "i", date: todayTripoli(new Date(ctx.now)), by: by(ctx), type: "إلغاء فاتورة", detail: `#${inv.id} — ${inv.customer} — ${fmt(inv.total)} د.ل` }, ...arr(al)]);
+      return { done: true, cancelled: inv.id, stockReturned: plan.stock, approximate: plan.approximate };
+    },
+  },
+  {
+    name: "delete_customer",
+    selfAudit: true,
+    title: "حذف زبون",
+    group: "delete", area: "customers",
+    description: "Prepare deleting a customer who owes nothing, like 🗑 on the customers page. Their past invoices stay in the records. A customer with a balance cannot be deleted. Returns a preview; nothing changes until confirm_change.",
+    keys: ["customers"],
+    input: S.obj({ customerId: S.id("The customer's id") }, ["customerId"]),
+    prepare(ctx, a, d) {
+      const c = findById(d.customers, a.customerId, "الزبون");
+      if ((c.debt || 0) > 0) throw new ToolError(`ما ينفعش يُحذف زبون عليه دين (${fmt(c.debt)} د.ل). حصّل الدين أولاً.`);
+      return { summary: `حذف الزبون «${c.name}» نهائياً`, details: [{ customer: c.name, phone: c.phone, invoices: c.invoices || 0 }], warnings: ["الحذف نهائي. فواتيره السابقة تبقى في السجل بلا ربط بزبون."], op: { customerId: c.id, name: c.name } };
+    },
+    async apply(ctx, op, store) {
+      await store.mutate("customers", (cs) => {
+        const c = findById(cs, op.customerId, "الزبون");
+        if ((c.debt || 0) > 0) throw new ToolError("الزبون صار عليه دين في الأثناء؛ ما انحذفش.");
+        return cs.filter(x => x !== c);
+      });
+      await store.mutate("auditLog", (al) => [{ id: "AU-" + ctx.now + "c", date: todayTripoli(new Date(ctx.now)), by: by(ctx), type: "حذف زبون", detail: op.name }, ...arr(al)]);
+      return { done: true, deleted: op.name };
+    },
+  },
+);
+
+/** المبلغ الذي تجهّزه العملية (لحد «أكبر مبلغ» في الإعدادات) */
+export function amountOf(op) {
+  return typeof op?.amount === "number" ? op.amount : null;
+}
